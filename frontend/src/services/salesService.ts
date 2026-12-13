@@ -3,7 +3,19 @@
  * @description Servicio de gestión, registro y métricas de ventas de monitores para el Administrador.
  */
 
-import type { CustomerData } from "./flowService";
+export interface CustomerData {
+  nombre: string;
+  rut: string;
+  email: string;
+  telefono: string;
+  direccion: string;
+  comuna: string;
+  region: string;
+  tipoDocumento: "BOLETA" | "FACTURA";
+  razonSocial?: string;
+  rutEmpresa?: string;
+  giroEmpresa?: string;
+}
 
 export interface SalesOrderItem {
   model: string;
@@ -22,7 +34,7 @@ export interface SalesOrder {
   items: SalesOrderItem[];
   totalCLP: number;
   totalUF: number;
-  paymentGateway: "Flow";
+  paymentGateway: string;
   flowToken?: string;
   authorizationCode: string;
   dteFolio: number;
@@ -43,12 +55,12 @@ export interface SalesMetrics {
   recentDailySales: { date: string; amount: number; count: number }[];
 }
 
-const STORAGE_KEY = "marcom_sales_orders";
+const STORAGE_KEY = "marcom_b2b_billing_orders_v1";
 
-// Órdenes iniciales de demostración con ventas históricas
+// Documentos tributarios de servicios técnicos e instalaciones B2B
 const SEED_ORDERS: SalesOrder[] = [
   {
-    orderId: "MC-ORD-877132",
+    orderId: "OT-FAC-877132",
     createdAt: "2026-10-06T18:45:00.000Z",
     dateFormatted: "06/10/2026 18:45",
     customer: {
@@ -62,95 +74,61 @@ const SEED_ORDERS: SalesOrder[] = [
       tipoDocumento: "FACTURA",
       razonSocial: "Comercializadora Retail Santiago SpA",
       rutEmpresa: "76892401-K",
-      giroEmpresa: "Comercio de Electrónica y Retail"
+      giroEmpresa: "Operación de Locales Comerciales y Conveniencia"
     },
     items: [
       {
-        model: "Samsung QM43R",
-        inchesLabel: "43''",
-        supportName: "Soporte Basculante Inclinable VESA",
+        model: "Instalación de Bancada Digital Sincronizada",
+        inchesLabel: "Servicio B2B",
+        supportName: "Montaje estructural y canalización en local",
         quantity: 1,
-        unitPrice: 234990,
-        totalPrice: 234990
+        unitPrice: 485000,
+        totalPrice: 485000
       }
     ],
-    totalCLP: 234990,
-    totalUF: 6.2,
-    paymentGateway: "Flow",
-    flowToken: "FLW-TOK-877132-OK",
-    authorizationCode: "FLW-839201",
+    totalCLP: 485000,
+    totalUF: 12.8,
+    paymentGateway: "Orden de Compra Convenio",
+    authorizationCode: "OC-2026-8392",
     dteFolio: 4501,
     status: "APROBADO"
   },
   {
-    orderId: "MC-ORD-861045",
+    orderId: "OT-FAC-861045",
     createdAt: "2026-10-05T14:20:00.000Z",
     dateFormatted: "05/10/2026 14:20",
     customer: {
       nombre: "Camila Andrea Valenzuela",
       rut: "16782341-2",
-      email: "cvalenzuela@disenovisual.cl",
+      email: "cvalenzuela@operacionesred.cl",
       telefono: "+56 9 7120 4455",
       direccion: "Nueva Costanera 3900",
       comuna: "Vitacura",
       region: "Región Metropolitana",
       tipoDocumento: "FACTURA",
-      razonSocial: "Estudio Diseño Visual y Señalética Ltda.",
+      razonSocial: "Operadora de Estaciones y Tiendas Ltda.",
       rutEmpresa: "77120304-8",
-      giroEmpresa: "Diseño Publicitario y Vitrinismo"
+      giroEmpresa: "Estaciones de Conveniencia y Servicios"
     },
     items: [
       {
-        model: "Samsung QM32R",
-        inchesLabel: "32''",
-        supportName: "Soporte Fijo de Pared Ultra Slim",
-        quantity: 2,
-        unitPrice: 195000,
-        totalPrice: 390000
+        model: "Mantenimiento Preventivo y Ajuste de Pantallas",
+        inchesLabel: "Convenio",
+        supportName: "Atención técnica programada en 4 locales",
+        quantity: 4,
+        unitPrice: 115000,
+        totalPrice: 460000
       }
     ],
-    totalCLP: 390000,
-    totalUF: 10.3,
-    paymentGateway: "Flow",
-    flowToken: "FLW-TOK-861045-OK",
-    authorizationCode: "FLW-714092",
+    totalCLP: 460000,
+    totalUF: 12.1,
+    paymentGateway: "Orden de Compra Convenio",
+    authorizationCode: "OC-2026-7140",
     dteFolio: 4502,
     status: "APROBADO"
   },
   {
-    orderId: "MC-ORD-852109",
-    createdAt: "2026-10-04T11:15:00.000Z",
-    dateFormatted: "04/10/2026 11:15",
-    customer: {
-      nombre: "Felipe Ignacio Santander",
-      rut: "18334901-5",
-      email: "fsantander@cafedoc.cl",
-      telefono: "+56 9 6223 8899",
-      direccion: "Paseo Huérfanos 810",
-      comuna: "Santiago Centro",
-      region: "Región Metropolitana",
-      tipoDocumento: "BOLETA"
-    },
-    items: [
-      {
-        model: "Samsung DB10D",
-        inchesLabel: "10.1''",
-        supportName: "Solo Monitor (Sin Soporte)",
-        quantity: 2,
-        unitPrice: 125000,
-        totalPrice: 250000
-      }
-    ],
-    totalCLP: 250000,
-    totalUF: 6.6,
-    paymentGateway: "Flow",
-    flowToken: "FLW-TOK-852109-OK",
-    authorizationCode: "FLW-550182",
-    dteFolio: 8192,
-    status: "APROBADO"
-  },
-  {
-    orderId: "MC-ORD-843012",
+    orderId: "OT-FAC-843012",
     createdAt: "2026-10-03T16:50:00.000Z",
     dateFormatted: "03/10/2026 16:50",
     customer: {
@@ -164,56 +142,23 @@ const SEED_ORDERS: SalesOrder[] = [
       tipoDocumento: "FACTURA",
       razonSocial: "Gastronomía Rápida Express SpA",
       rutEmpresa: "76441902-3",
-      giroEmpresa: "Restaurantes y Menú Boards"
+      giroEmpresa: "Locales de Atención Rápida"
     },
     items: [
       {
-        model: "Samsung DB49J",
-        inchesLabel: "49''",
-        supportName: "Soporte Articulado de Doble Brazo",
+        model: "Habilitación de Puntos de Red y Terminales POS",
+        inchesLabel: "Terreno",
+        supportName: "Cableado estructurado UTP y certificación",
         quantity: 1,
-        unitPrice: 275000,
-        totalPrice: 275000
+        unitPrice: 345000,
+        totalPrice: 345000
       }
     ],
-    totalCLP: 275000,
-    totalUF: 7.2,
-    paymentGateway: "Flow",
-    flowToken: "FLW-TOK-843012-OK",
-    authorizationCode: "FLW-492109",
+    totalCLP: 345000,
+    totalUF: 9.1,
+    paymentGateway: "Transferencia Corporativa",
+    authorizationCode: "OC-2026-4921",
     dteFolio: 4503,
-    status: "APROBADO"
-  },
-  {
-    orderId: "MC-ORD-839001",
-    createdAt: "2026-10-02T09:30:00.000Z",
-    dateFormatted: "02/10/2026 09:30",
-    customer: {
-      nombre: "María José Henríquez",
-      rut: "17112449-1",
-      email: "mjhenriquez@corpclinicas.cl",
-      telefono: "+56 9 5554 1122",
-      direccion: "Av. Manquehue Norte 1410",
-      comuna: "Vitacura",
-      region: "Región Metropolitana",
-      tipoDocumento: "BOLETA"
-    },
-    items: [
-      {
-        model: "Samsung SH37F",
-        inchesLabel: "37'' Ultra-Wide",
-        supportName: "Soporte Fijo de Pared Ultra Slim",
-        quantity: 1,
-        unitPrice: 215000,
-        totalPrice: 215000
-      }
-    ],
-    totalCLP: 215000,
-    totalUF: 5.7,
-    paymentGateway: "Flow",
-    flowToken: "FLW-TOK-839001-OK",
-    authorizationCode: "FLW-331092",
-    dteFolio: 8193,
     status: "APROBADO"
   }
 ];
@@ -394,15 +339,15 @@ export const generateBillingCSV = (ordersList: SalesOrder[]): string => {
     "Region",
     "Email",
     "Telefono",
-    "Detalle Equipamiento Adquirido",
+    "Detalle Servicio Facturado",
     "Monto Exento CLP",
     "Monto Neto CLP",
     "IVA 19% CLP",
     "Monto Total CLP",
     "Total UF Referencial",
-    "Medio de Pago",
-    "Cod Autorizacion Flow",
-    "Estado Venta",
+    "Modalidad de Pago",
+    "Referencia Orden",
+    "Estado Documento",
     "Estado Registro Contable"
   ];
 
@@ -420,7 +365,7 @@ export const generateBillingCSV = (ordersList: SalesOrder[]): string => {
     const giro = isFactura && ord.customer.giroEmpresa ? ord.customer.giroEmpresa : "Particular / Consumo Final";
 
     const itemsSummary = ord.items
-      .map((it) => `${it.quantity}x ${it.model} (${it.inchesLabel}) + ${it.supportName}`)
+      .map((it) => `${it.quantity}x ${it.model}${it.supportName ? ` (${it.supportName})` : ""}`)
       .join(" | ");
 
     const total = ord.totalCLP;

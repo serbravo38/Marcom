@@ -14,9 +14,6 @@ import Quotations from "./pages/Quotations";
 
 import Portada from "./pages/Portada";
 import Contacto from "./pages/Contacto";
-import Catalog from "./pages/Catalog";
-import AdminMonitores from "./pages/AdminMonitores";
-import SalesControl from "./pages/SalesControl";
 import Facturacion from "./pages/Facturacion";
 import FichaEquipoQR from "./pages/FichaEquipoQR";
 import Auditoria from "./pages/Auditoria";
@@ -47,10 +44,6 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         return "Gestión de Inventario y Bodegas";
       case "/work-orders":
         return "Órdenes de Trabajo y Evidencias";
-      case "/admin/monitores":
-        return "Gestión de Monitores";
-      case "/ventas":
-        return "Control de Ventas";
       case "/facturacion":
         return "Control de Facturación";
       case "/auditoria":
@@ -97,8 +90,6 @@ export const App: React.FC = () => {
         {/* Public Landing & Auth Routes */}
         <Route path="/" element={<Portada />} />
         <Route path="/portada" element={<Portada />} />
-        <Route path="/catalogo" element={<Catalog />} />
-        <Route path="/catalogo-monitores" element={<Catalog />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/login" element={<Login />} />
         <Route path="/ficha-equipo/:activoId" element={<FichaEquipoQR />} />
@@ -164,29 +155,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           } 
         />
-        {/* Gestión de Catálogo de Monitores - Exclusivo ADMIN */}
-        <Route 
-          path="/admin/monitores" 
-          element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
-              <Layout>
-                <AdminMonitores />
-              </Layout>
-            </ProtectedRoute>
-          } 
-        />
-        {/* Control de Ventas de Monitores - Exclusivo ADMIN */}
-        <Route 
-          path="/ventas" 
-          element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
-              <Layout>
-                <SalesControl />
-              </Layout>
-            </ProtectedRoute>
-          } 
-        />
-        {/* Control General de Facturación y Libro de Ventas CSV - Exclusivo ADMIN */}
+        {/* Control General de Facturación - Exclusivo ADMIN */}
         <Route 
           path="/facturacion" 
           element={

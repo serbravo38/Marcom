@@ -21,6 +21,7 @@ import {
 import { workOrdersService, type OrdenTrabajo, type EvidenciaTerreno } from "../services/workOrders";
 import { authService, type Usuario, type Convenio } from "../services/auth";
 import { inventoryService, type Ubicacion, type Activo } from "../services/inventory";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 // Helper para optimizar y convertir imágenes JPG/PNG a base64 Data URL
 const processImageFile = (file: File, maxWidth = 1600, maxHeight = 1200, quality = 0.85): Promise<string> => {
@@ -573,6 +574,35 @@ export const WorkOrders: React.FC = () => {
     }
   };
 
+  const { selectedConvenioId, globalSearchQuery } = useGlobalFilter();
+  const qWo = globalSearchQuery.trim().toLowerCase();
+
+  const filteredWorkOrders = workOrders.filter((wo) => {
+    const loc = locations.find((l) => l.ubicacion_id === wo.ubicacion_id);
+    if (
+      selectedConvenioId &&
+      String(wo.convenio_cliente_id) !== String(selectedConvenioId) &&
+      String(loc?.convenio_id) !== String(selectedConvenioId)
+    ) {
+      return false;
+    }
+    if (qWo) {
+      const agr = agreements.find((a) => a.convenio_id === wo.convenio_cliente_id);
+      const tech = technicians.find((t) => t.usuario_id === wo.tecnico_asignado_id);
+      const match =
+        wo.numero_orden?.toLowerCase().includes(qWo) ||
+        wo.estado?.toLowerCase().includes(qWo) ||
+        wo.notas?.toLowerCase().includes(qWo) ||
+        agr?.nombre_empresa?.toLowerCase().includes(qWo) ||
+        loc?.nombre?.toLowerCase().includes(qWo) ||
+        loc?.codigo_local?.toLowerCase().includes(qWo) ||
+        loc?.comuna?.toLowerCase().includes(qWo) ||
+        `${tech?.nombre || ""} ${tech?.apellido || ""}`.toLowerCase().includes(qWo);
+      if (!match) return false;
+    }
+    return true;
+  });
+
   return (
     <div className="work-orders-view animate-fade-in">
       {error && (
@@ -610,13 +640,13 @@ export const WorkOrders: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
               <Loader2 className="spin" style={{ animation: "spin 1s linear infinite" }} />
             </div>
-          ) : workOrders.length === 0 ? (
+          ) : filteredWorkOrders.length === 0 ? (
             <p style={{ color: "hsl(var(--text-muted))", textAlign: "center", padding: "35px" }}>
               {isTech 
                 ? "No tienes órdenes de trabajo asignadas en este momento." 
                 : isClient
                 ? "No hay órdenes de trabajo activas en tus locales."
-                : "No hay órdenes de trabajo programadas."}
+                : "No se encontraron órdenes de trabajo para el filtro o búsqueda actual."}
             </p>
           ) : (
             <table className="premium-table">
@@ -632,7 +662,7 @@ export const WorkOrders: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {workOrders.map((wo) => {
+                {filteredWorkOrders.map((wo) => {
                   const agreement = agreements.find(a => a.convenio_id === wo.convenio_cliente_id);
                   const location = locations.find(l => l.ubicacion_id === wo.ubicacion_id);
                   const tech = technicians.find(t => t.usuario_id === wo.tecnico_asignado_id);
@@ -733,7 +763,7 @@ export const WorkOrders: React.FC = () => {
               </div>
               <div className="form-group">
                 <label>Ubicación / Bodega / Tienda Cliente</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={woLocationId} onChange={e=>setWoLocationId(e.target.value)} required>
+                <select className="glass-input" value={woLocationId} onChange={e=>setWoLocationId(e.target.value)} required>
                   <option value="">Selecciona ubicación...</option>
                   {locations.map(l=><option key={l.ubicacion_id} value={l.ubicacion_id}>{l.codigo_local ? `[${l.codigo_local}] ` : ""}{l.nombre} {l.comuna ? `(${l.comuna}) ` : ""}- {l.direccion}</option>)}
                 </select>
@@ -741,14 +771,14 @@ export const WorkOrders: React.FC = () => {
               <div className="form-row">
                 <div className="form-group">
                   <label>Convenio Asociado (Opcional)</label>
-                  <select className="glass-input" style={{ background: "#1b2030" }} value={woAgreementId} onChange={e=>setWoAgreementId(e.target.value)}>
+                  <select className="glass-input" value={woAgreementId} onChange={e=>setWoAgreementId(e.target.value)}>
                     <option value="">Ninguno / Cliente Estándar</option>
                     {agreements.map(a=><option key={a.convenio_id} value={a.convenio_id}>{a.nombre_empresa}</option>)}
                   </select>
                 </div>
                 <div className="form-group">
                   <label>Asignar Técnico</label>
-                  <select className="glass-input" style={{ background: "#1b2030" }} value={woTechId} onChange={e=>setWoTechId(e.target.value)}>
+                  <select className="glass-input" value={woTechId} onChange={e=>setWoTechId(e.target.value)}>
                     <option value="">Sin asignar / Pendiente</option>
                     {technicians.map(t=><option key={t.usuario_id} value={t.usuario_id}>{t.nombre} {t.apellido}</option>)}
                   </select>
@@ -1027,7 +1057,7 @@ export const WorkOrders: React.FC = () => {
                           </div>
 
                           <div style={{ marginTop: "8px" }}>
-                            <p style={{ fontSize: "0.8rem", fontWeight: 600, margin: "0 0 6px 0", color: "#fff", lineHeight: 1.3 }}>
+                            <p style={{ fontSize: "0.8rem", fontWeight: 600, margin: "0 0 6px 0", color: "hsl(var(--text-primary))", lineHeight: 1.3 }}>
                               {e.comentarios || "Fotografía de trabajo en terreno"}
                             </p>
                             {e.url_firma && (
@@ -1107,7 +1137,7 @@ export const WorkOrders: React.FC = () => {
                         borderRadius: "12px", 
                         padding: "16px 14px", 
                         textAlign: "center",
-                        background: "rgba(15, 23, 42, 0.35)"
+                        background: "rgba(56, 189, 248, 0.04)"
                       }}
                     >
                       {/* Input 1: Cámara directa del celular */}
@@ -1182,7 +1212,7 @@ export const WorkOrders: React.FC = () => {
                 {/* 2. Recepción Conforme y Firma Digital desde el Teléfono */}
                 <div
                   style={{
-                    background: "rgba(15, 23, 42, 0.55)",
+                    background: "rgba(56, 189, 248, 0.05)",
                     border: "1px solid rgba(56, 189, 248, 0.28)",
                     borderRadius: "12px",
                     padding: "14px",
@@ -1190,7 +1220,7 @@ export const WorkOrders: React.FC = () => {
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
-                    <label style={{ fontSize: "0.84rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px", margin: 0, color: "#38bdf8" }}>
+                    <label style={{ fontSize: "0.84rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px", margin: 0, color: "#0284c7" }}>
                       <UserCheck size={16} />
                       <span>2. Recepción del Trabajo y Firma en Teléfono *</span>
                     </label>
@@ -1305,8 +1335,8 @@ export const WorkOrders: React.FC = () => {
                   ) : (
                     <div>
                       {evSigUrl ? (
-                        <div style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "8px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.02)" }}>
-                          <span style={{ fontSize: "0.8rem", color: "#fff" }}>
+                        <div style={{ border: "1px solid var(--glass-border)", borderRadius: "8px", padding: "8px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(56, 189, 248, 0.04)" }}>
+                          <span style={{ fontSize: "0.8rem", color: "hsl(var(--text-primary))" }}>
                             ✍️ {evSigFileName || "Acta firmada adjuntada"}
                           </span>
                           <button 
@@ -1404,7 +1434,7 @@ export const WorkOrders: React.FC = () => {
               <form onSubmit={handleLinkAsset}>
                 <div className="form-group">
                   <label>Tipo de Acción</label>
-                  <select className="glass-input" style={{ background: "#1b2030" }} value={linkActionType} onChange={e=>setLinkActionType(e.target.value)}>
+                  <select className="glass-input" value={linkActionType} onChange={e=>setLinkActionType(e.target.value)}>
                     <option value="INSTALACION_NUEVA">INSTALACIÓN NUEVA</option>
                     <option value="REEMPLAZO_POR_FALLA">REEMPLAZO POR FALLA</option>
                     <option value="RETIRO">RETIRO DE EQUIPO</option>
@@ -1412,14 +1442,14 @@ export const WorkOrders: React.FC = () => {
                 </div>
                 <div className="form-group">
                   <label>Activo Instalado (Opcional)</label>
-                  <select className="glass-input" style={{ background: "#1b2030" }} value={linkInstalledId} onChange={e=>setLinkInstalledId(e.target.value)}>
+                  <select className="glass-input" value={linkInstalledId} onChange={e=>setLinkInstalledId(e.target.value)}>
                     <option value="">Selecciona activo...</option>
                     {assets.map(a=><option key={a.activo_id} value={a.activo_id}>{a.producto?.nombre} (SN: {a.numero_serie})</option>)}
                   </select>
                 </div>
                 <div className="form-group" style={{ marginBottom: "25px" }}>
                   <label>Activo Retirado (Opcional)</label>
-                  <select className="glass-input" style={{ background: "#1b2030" }} value={linkRemovedId} onChange={e=>setLinkRemovedId(e.target.value)}>
+                  <select className="glass-input" value={linkRemovedId} onChange={e=>setLinkRemovedId(e.target.value)}>
                     <option value="">Selecciona activo...</option>
                     {assets.map(a=><option key={a.activo_id} value={a.activo_id}>{a.producto?.nombre} (SN: {a.numero_serie})</option>)}
                   </select>
@@ -1513,7 +1543,7 @@ export const WorkOrders: React.FC = () => {
               }}
             >
               <div style={{ flexGrow: 1 }}>
-                <strong style={{ display: "block", color: "#fff", fontSize: "0.95rem", marginBottom: "4px" }}>
+                <strong style={{ display: "block", color: "hsl(var(--text-primary))", fontSize: "0.95rem", marginBottom: "4px" }}>
                   {previewEvidence.comentarios || "Evidencia fotográfica en terreno"}
                 </strong>
                 <span style={{ fontSize: "0.82rem", color: "hsl(var(--text-muted))" }}>

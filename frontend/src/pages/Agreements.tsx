@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Plus, X, Loader2, CreditCard, AlertCircle, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { authService } from "../services/auth";
 import { sanitizeRutInput, formatRutSinPuntosConGuion, validateRutSinPuntosConGuion } from "../utils/rutValidation";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 type Agreement = {
   convenio_id: string | number;
@@ -18,6 +19,8 @@ export const Agreements: React.FC = () => {
     const userJson = localStorage.getItem("marcom_user");
     return userJson ? JSON.parse(userJson) : null;
   });
+
+  const { selectedConvenioId, globalSearchQuery } = useGlobalFilter();
 
   const isClientRole = currentUser?.rol === "CLIENTE_CONVENIO";
   const isAdmin = currentUser?.rol === "ADMIN";
@@ -142,12 +145,18 @@ export const Agreements: React.FC = () => {
   };
 
   const clientAgreement = agreements.length > 0 ? agreements[0] : null;
+  const filteredAgreements = agreements.filter((a) => {
+    if (selectedConvenioId && String(a.convenio_id) !== String(selectedConvenioId)) return false;
+    const q = globalSearchQuery.trim().toLowerCase();
+    if (q && !a.nombre_empresa.toLowerCase().includes(q) && !a.rut.toLowerCase().includes(q)) return false;
+    return true;
+  });
 
   return (
     <div className="agreements-view animate-fade-in">
       {isClientRole && clientAgreement && (
         <div className="glass-panel" style={{ padding: "24px", marginBottom: "25px", borderRadius: "12px" }}>
-          <h3 style={{ fontSize: "1.3rem", fontWeight: 700, margin: "0 0 16px 0", color: "#fff" }}>
+          <h3 style={{ fontSize: "1.3rem", fontWeight: 700, margin: "0 0 16px 0", color: "hsl(var(--text-primary))" }}>
             Estado de Mi Convenio: {clientAgreement.nombre_empresa}
           </h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px" }}>
@@ -199,9 +208,9 @@ export const Agreements: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "center", padding: "40px" }}>
               <Loader2 className="spin" style={{ animation: "spin 1s linear infinite" }} />
             </div>
-          ) : agreements.length === 0 ? (
+          ) : filteredAgreements.length === 0 ? (
             <p style={{ color: "hsl(var(--text-muted))", textAlign: "center", padding: "35px" }}>
-              {isClientRole ? "No se encontró un convenio asociado a tu cuenta." : "No hay convenios creados aún."}
+              {isClientRole ? "No se encontró un convenio asociado a tu cuenta." : "No hay convenios que coincidan con el filtro actual."}
             </p>
           ) : (
             <table className="premium-table">
@@ -216,7 +225,7 @@ export const Agreements: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {agreements.map((agreement) => (
+                {filteredAgreements.map((agreement) => (
                   <tr key={agreement.convenio_id}>
                     <td style={{ fontWeight: 600 }}>{agreement.nombre_empresa}</td>
                     <td>{agreement.rut}</td>
@@ -412,7 +421,7 @@ export const Agreements: React.FC = () => {
               }}>
                 <AlertTriangle size={32} />
               </div>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#fff", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "hsl(var(--text-primary))", marginBottom: "8px" }}>
                 Confirmación de Seguridad
               </h3>
               <p style={{
@@ -425,7 +434,7 @@ export const Agreements: React.FC = () => {
                 ¿Estás seguro que deseas eliminar este convenio?
               </p>
               <div style={{
-                background: "rgba(255, 255, 255, 0.03)",
+                background: "rgba(56, 189, 248, 0.04)",
                 border: "1px solid var(--glass-border)",
                 borderRadius: "8px",
                 padding: "12px 16px",
@@ -433,7 +442,7 @@ export const Agreements: React.FC = () => {
                 textAlign: "left",
                 fontSize: "0.9rem"
               }}>
-                <div style={{ color: "#fff", fontWeight: 600 }}>{agreementToDelete.nombre_empresa}</div>
+                <div style={{ color: "hsl(var(--text-primary))", fontWeight: 600 }}>{agreementToDelete.nombre_empresa}</div>
                 <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem" }}>RUT: {agreementToDelete.rut}</div>
               </div>
               <p style={{ fontSize: "0.82rem", color: "hsl(var(--text-muted))", margin: 0 }}>

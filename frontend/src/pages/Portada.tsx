@@ -51,101 +51,128 @@ interface TrabajoItem {
   badgeColor: string;
 }
 
-const STORAGE_KEY_TRABAJOS = "marcom_trabajos_carousel";
+const STORAGE_KEY_TRABAJOS = "marcom_trabajos_carousel_v2";
 
 const BADGE_COLOR_PRESETS = [
-  "#e11d48",
-  "#0284c7",
-  "#f59e0b",
-  "#10b981",
-  "#8b5cf6",
-  "#06b6d4",
+  "#1d4ed8",
+  "#0369a1",
+  "#334155",
+  "#0f766e",
+  "#1e40af",
+  "#475569",
 ];
+
+function sanitizeTrabajoText(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/Pronto\s*Copec/gi, "Estaciones de Conveniencia")
+    .replace(/Convenio\s*Copec\s*S\.?A\.?\s*\/?\s*Pronto/gi, "Convenio Estaciones de Conveniencia")
+    .replace(/Arcoprime\s*Ltda\.?\s*\/?\s*Servicentro\s*Copec/gi, "Convenio Estaciones de Conveniencia")
+    .replace(/Servicentros?\s*Copec/gi, "Estaciones de Conveniencia")
+    .replace(/Copec\s*S\.?A\.?/gi, "Estaciones de Conveniencia")
+    .replace(/Copec/gi, "Estaciones de Conveniencia")
+    .replace(/Arcoprime\s*Ltda\.?/gi, "Red de Conveniencia")
+    .replace(/Arcoprime/gi, "Red de Conveniencia")
+    .replace(/Tiendas\s+Pronto/gi, "Tiendas de Conveniencia")
+    .replace(/locales\s+Pronto/gi, "locales de conveniencia")
+    .replace(/\bPronto\b/gi, "Conveniencia");
+}
+
+function sanitizeTrabajosList(items: TrabajoItem[]): TrabajoItem[] {
+  return items.map((item) => ({
+    ...item,
+    title: sanitizeTrabajoText(item.title),
+    category: sanitizeTrabajoText(item.category),
+    client: sanitizeTrabajoText(item.client),
+    description: sanitizeTrabajoText(item.description),
+    badgeColor: item.badgeColor === "#e11d48" || item.badgeColor === "#8b5cf6" ? "#1d4ed8" : item.badgeColor,
+  }));
+}
 
 const DEFAULT_TRABAJOS_DATA: TrabajoItem[] = [
   {
     id: 1,
     image: "/trabajos/22.jpeg",
-    title: "Bancada Digital Menu Boards Quad Sincronizada",
-    category: "Cartelería Digital & Menús Dinámicos",
-    client: "Convenio Copec S.A. / Pronto",
-    description: "Montaje, cableado estructurado oculto y calibración milimétrica de bancada cuádruple de pantallas profesionales de alta definición sobre mesón de atención comercial.",
+    title: "Bancada de Menús Digitales Sincronizados",
+    category: "Cartelería Digital",
+    client: "Convenio Estaciones de Conveniencia",
+    description: "Montaje, canalización oculta y alineación de bancada cuádruple de pantallas profesionales sobre línea de atención comercial.",
     features: [
-      "Fijación estructural sismorresistente sobre viga reforzada",
-      "Sincronización de contenidos y promociones en tiempo real",
-      "Calibración de colorimetría y brillo comercial 24/7"
+      "Fijación estructural reforzada sobre soporte metálico",
+      "Sincronización de contenidos para operación continua",
+      "Ajuste uniforme de brillo y colorimetría comercial"
     ],
-    badgeColor: "#e11d48"
+    badgeColor: "#1d4ed8"
   },
   {
     id: 2,
     image: "/trabajos/20.jpeg",
-    title: "Instalación y Ajuste en Altura de Menú Boards",
-    category: "Montaje Técnico Especializado",
-    client: "Arcoprime Ltda. / Servicentro Copec",
-    description: "Técnico especialista de Marcom ejecutando instalación en altura de monitores profesionales para líneas de cafetería y comida rápida, garantizando ángulos de visión ergonómicos.",
+    title: "Instalación y Ajuste en Altura de Monitores",
+    category: "Montaje Técnico",
+    client: "Convenio Estaciones de Conveniencia",
+    description: "Instalación en altura de monitores profesionales para zonas de cafetería y comida rápida, asegurando ángulos de lectura adecuados.",
     features: [
-      "Protocolos certificados de trabajo seguro en altura",
-      "Enrutamiento estético y seguro de líneas eléctricas y de datos",
-      "Verificación de operatividad antes de entrega a cliente"
+      "Procedimientos de seguridad para trabajo en altura",
+      "Canalización ordenada de alimentación eléctrica y red",
+      "Pruebas de funcionamiento previo a recepción en local"
     ],
-    badgeColor: "#0284c7"
+    badgeColor: "#0369a1"
   },
   {
     id: 3,
     image: "/trabajos/18.jpeg",
-    title: "Displays Digitales de Promociones y Combos",
-    category: "Pantallas de Placa & Retail",
-    client: "Red de Servicentros y Tiendas Pronto",
-    description: "Integración de monitores profesionales de gran formato orientados a potenciar el ticket promedio con promociones dinámicas y visualización clara de precios.",
+    title: "Pantallas Comerciales para Zona de Cajas",
+    category: "Equipamiento Comercial",
+    client: "Red de Estaciones de Conveniencia",
+    description: "Integración de monitores de formato comercial orientados a la comunicación clara de productos y precios en puntos de atención.",
     features: [
-      "Operación continua bajo temperatura y brillo controlado",
-      "Capacidad de reemplazo rápido bajo acuerdo de nivel de servicio (SLA)",
-      "Conexión a red interna corporativa para control centralizado"
+      "Equipos configurados para operación continua",
+      "Reposición y soporte técnico bajo convenio operativo",
+      "Conexión a red local para administración remota"
     ],
-    badgeColor: "#f59e0b"
+    badgeColor: "#334155"
   },
   {
     id: 4,
     image: "/trabajos/16.jpeg",
-    title: "Monitores Profesionales Panorámicos en Pilar Estructural",
-    category: "Monitores Profesionales de Gran Formato",
-    client: "Servicentro Copec",
-    description: "Fijación y alineación de pantalla profesional en pilar arquitectónico central con soporte basculante para cobertura visual en zona de comensales y terraza.",
+    title: "Monitor Profesional en Pilar Estructural",
+    category: "Gran Formato",
+    client: "Estación de Conveniencia en Convenio",
+    description: "Fijación y nivelación de monitor profesional en pilar central mediante soporte basculante para cobertura en salón de atención.",
     features: [
-      "Abrazadera estructural de alta resistencia sin perforación dañina",
-      "Visibilidad panorámica para alto flujo de pasajeros y clientes",
-      "Integración de audio y video de calidad corporativa"
+      "Sujeción estructural sin intervención dañina del pilar",
+      "Orientación optimizada para zonas de tránsito y comedor",
+      "Cableado protegido e integrado a la estructura"
     ],
-    badgeColor: "#10b981"
+    badgeColor: "#0f766e"
   },
   {
     id: 5,
     image: "/trabajos/12.jpeg",
     title: "Mantenimiento Preventivo y Soporte en Terreno",
-    category: "Soporte Técnico & Calibración",
-    client: "Convenio Corporativo Nacional",
-    description: "Inspección técnica, reorientación y chequeo predictivo de cableado y conectividad de pantalla comercial suspendida en pilar de local de atención rápida.",
+    category: "Soporte Técnico",
+    client: "Convenio Estaciones de Conveniencia",
+    description: "Revisión técnica, ajuste de soporte y verificación de cableado y conectividad en monitor comercial instalado en local.",
     features: [
-      "Checklist digital georreferenciado cargado al sistema Marcom",
-      "Trazabilidad de partes, piezas y números de serie de activos",
-      "Pruebas de latencia y continuidad de enlace de datos"
+      "Registro de visita técnica y estado del activo",
+      "Control de número de serie y trazabilidad de componentes",
+      "Verificación de estabilidad eléctrica y enlace de datos"
     ],
-    badgeColor: "#8b5cf6"
+    badgeColor: "#1e40af"
   },
   {
     id: 6,
     image: "/trabajos/9.jpeg",
-    title: "Red de Cartelería Vertical de Pasillo (In-Store)",
-    category: "Digital Signage Suspendido",
-    client: "Tiendas de Conveniencia Pronto Copec",
-    description: "Despliegue de red de displays verticales suspendidos de cielo técnico en pasillos comerciales para señalética dinámica y campañas publicitarias de marcas aliadas.",
+    title: "Cartelería Vertical Suspendida en Pasillos",
+    category: "Señalética Digital",
+    client: "Tiendas y Estaciones de Conveniencia",
+    description: "Instalación de pantallas verticales suspendidas desde cielo técnico para comunicación comercial en pasillos de tienda.",
     features: [
-      "Anclaje con tirantes de acero y protección antisísmica",
-      "Sincronización con pauta publicitaria centralizada",
-      "Máximo impacto en la decisión de compra del consumidor final"
+      "Anclaje superior con fijación metálica de seguridad",
+      "Integración con red de contenidos del local",
+      "Distribución uniforme por pasillo comercial"
     ],
-    badgeColor: "#06b6d4"
+    badgeColor: "#475569"
   }
 ];
 
@@ -156,7 +183,7 @@ export const Portada: React.FC = () => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return sanitizeTrabajosList(parsed);
         }
       }
     } catch (e) {
@@ -198,8 +225,9 @@ export const Portada: React.FC = () => {
       .get<{ items: TrabajoItem[] | null }>("/auth/trabajos-portada")
       .then((res) => {
         if (res && Array.isArray(res.items) && res.items.length > 0) {
-          setTrabajosList(res.items);
-          localStorage.setItem(STORAGE_KEY_TRABAJOS, JSON.stringify(res.items));
+          const cleanItems = sanitizeTrabajosList(res.items);
+          setTrabajosList(cleanItems);
+          localStorage.setItem(STORAGE_KEY_TRABAJOS, JSON.stringify(cleanItems));
         }
       })
       .catch(() => {
@@ -430,11 +458,6 @@ export const Portada: React.FC = () => {
 
   return (
     <div className="portada-container">
-      {/* Background Decorative Ambient Lights */}
-      <div className="portada-bg-glow-1" />
-      <div className="portada-bg-glow-2" />
-      <div className="portada-bg-glow-3" />
-
       {/* ====================================================================
           NAVBAR CORPORATIVO
           ==================================================================== */}
@@ -446,19 +469,20 @@ export const Portada: React.FC = () => {
               alt="Logo Marcom" 
               className="portada-brand-logo"
               onError={(e) => {
-                // Fallback to text/symbol if image fails
                 (e.currentTarget as HTMLElement).style.display = "none";
               }} 
             />
           </div>
 
           <nav className="portada-nav-links">
-            <Link to="/catalogo" className="portada-nav-link portada-nav-link-highlight">
-              <span>Catálogo</span>
-              <span className="portada-nav-badge">Venta</span>
-            </Link>
+            <a href="#trabajos" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("trabajos"); }}>
+              Trabajos
+            </a>
             <a href="#servicios" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("servicios"); }}>
               Servicios
+            </a>
+            <a href="#convenios" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("convenios"); }}>
+              Convenios
             </a>
             <Link to="/contacto" className="portada-nav-link">
               Contacto
@@ -472,20 +496,6 @@ export const Portada: React.FC = () => {
                 <Link 
                   to="/dashboard"
                   className="portada-nav-btn-panel"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    background: "rgba(56, 189, 248, 0.14)",
-                    border: "1px solid rgba(56, 189, 248, 0.35)",
-                    color: "#38bdf8",
-                    padding: "8px 14px",
-                    borderRadius: "8px",
-                    fontSize: "0.86rem",
-                    fontWeight: 600,
-                    textDecoration: "none",
-                    whiteSpace: "nowrap"
-                  }}
                   title="Ir al Panel Operacional de Marcom"
                 >
                   <LayoutDashboard size={15} /> <span>Panel</span>
@@ -499,20 +509,6 @@ export const Portada: React.FC = () => {
                     setUserProfile(null);
                     window.location.reload();
                   }}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    background: "rgba(239, 68, 68, 0.12)",
-                    border: "1px solid rgba(239, 68, 68, 0.3)",
-                    color: "#f87171",
-                    padding: "8px 12px",
-                    borderRadius: "8px",
-                    fontSize: "0.86rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap"
-                  }}
                   title="Cerrar Sesión"
                 >
                   <LogOut size={15} /> <span className="portada-hide-xs">Salir</span>
@@ -522,19 +518,6 @@ export const Portada: React.FC = () => {
               <Link
                 to="/login"
                 className="portada-nav-btn-login"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  background: "linear-gradient(135deg, #2563eb, #0284c7)",
-                  color: "#ffffff",
-                  padding: "8px 16px",
-                  borderRadius: "8px",
-                  fontSize: "0.86rem",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  whiteSpace: "nowrap"
-                }}
               >
                 <span>Iniciar Sesión</span>
               </Link>
@@ -545,7 +528,7 @@ export const Portada: React.FC = () => {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Abrir menú"
             >
-              {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
@@ -553,19 +536,14 @@ export const Portada: React.FC = () => {
         {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
           <div className="portada-mobile-menu">
-            <Link 
-              to="/catalogo" 
-              className="portada-nav-link portada-nav-link-highlight" 
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span>Catálogo</span>
-              <span className="portada-nav-badge">Venta</span>
-            </Link>
+            <a href="#trabajos" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("trabajos"); }}>
+              Trabajos Realizados
+            </a>
             <a href="#servicios" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("servicios"); }}>
               Servicios
             </a>
-            <a href="#trabajos" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("trabajos"); }}>
-              Trabajos Realizados
+            <a href="#convenios" className="portada-nav-link" onClick={(e) => { e.preventDefault(); scrollToSection("convenios"); }}>
+              Convenios
             </a>
             <Link 
               to="/contacto" 
@@ -575,23 +553,12 @@ export const Portada: React.FC = () => {
               Contacto
             </Link>
             {userProfile ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "6px" }}>
                 <Link
                   to="/dashboard"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                    background: "rgba(56, 189, 248, 0.16)",
-                    border: "1px solid rgba(56, 189, 248, 0.4)",
-                    color: "#38bdf8",
-                    padding: "10px",
-                    borderRadius: "8px",
-                    fontWeight: 600,
-                    textDecoration: "none"
-                  }}
+                  className="portada-nav-btn-panel"
+                  style={{ justifyContent: "center", padding: "10px" }}
                 >
                   <LayoutDashboard size={16} /> Ir al Panel Operativo
                 </Link>
@@ -604,19 +571,8 @@ export const Portada: React.FC = () => {
                     setIsMobileMenuOpen(false);
                     window.location.reload();
                   }}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "6px",
-                    background: "rgba(239, 68, 68, 0.15)",
-                    border: "1px solid rgba(239, 68, 68, 0.35)",
-                    color: "#f87171",
-                    padding: "10px",
-                    borderRadius: "8px",
-                    fontWeight: 600,
-                    cursor: "pointer"
-                  }}
+                  className="portada-nav-btn-logout"
+                  style={{ justifyContent: "center", padding: "10px" }}
                 >
                   <LogOut size={16} /> Salir ({userProfile.nombre})
                 </button>
@@ -625,21 +581,10 @@ export const Portada: React.FC = () => {
               <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  background: "linear-gradient(135deg, #2563eb, #0284c7)",
-                  color: "#ffffff",
-                  padding: "11px",
-                  borderRadius: "8px",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  marginTop: "4px"
-                }}
+                className="portada-nav-btn-login"
+                style={{ justifyContent: "center", padding: "10px", marginTop: "6px" }}
               >
-                <ShieldCheck size={16} /> Iniciar Sesión
+                <span>Iniciar Sesión</span>
               </Link>
             )}
           </div>
@@ -647,100 +592,92 @@ export const Portada: React.FC = () => {
       </header>
 
       {/* ====================================================================
-          HERO SECTION
+          HERO SECTION (SOBRIO CORPORATIVO B2B)
           ==================================================================== */}
       <section id="hero" className="portada-hero">
-        <div className="portada-hero-badge">
-          <span className="portada-hero-badge-dot" />
-          <span>Sociedad de Instalaciones Marcom Cía. Ltda. • Telecomunicaciones n.c.p.</span>
+        <div className="portada-hero-inner">
+          <p className="portada-hero-kicker">
+            Sociedad de Instalaciones Marcom Cía. Ltda.
+          </p>
+
+          <h1 className="portada-hero-title">
+            Instalación, soporte técnico e infraestructura audiovisual para operaciones comerciales
+          </h1>
+
+          <p className="portada-hero-subtitle">
+            Servicios técnicos B2B de montaje de cartelería digital, pantallas profesionales, terminales de punto de venta (POS) y redes de datos, con convenios operativos en estaciones de conveniencia y locales comerciales.
+          </p>
+
+          <div className="portada-hero-ctas">
+            <button 
+              type="button"
+              className="portada-btn-hero-primary" 
+              onClick={() => scrollToSection("trabajos")}
+            >
+              <span>Ver Trabajos en Terreno</span>
+              <ArrowRight size={17} />
+            </button>
+
+            <Link to="/contacto" className="portada-btn-hero-secondary">
+              <MessageSquare size={17} />
+              <span>Solicitar Contacto</span>
+            </Link>
+
+            <Link to={userProfile ? "/dashboard" : "/login"} className="portada-btn-hero-secondary">
+              {userProfile ? <LayoutDashboard size={17} /> : <ShieldCheck size={17} />}
+              <span>{userProfile ? "Panel Operativo" : "Acceso Clientes"}</span>
+            </Link>
+          </div>
         </div>
 
-        <h1 className="portada-hero-title">
-          Infraestructura Digital & Montaje Tecnológico para <br />
-          <span className="portada-title-gradient">Retail y Servicentros de Alta Demanda</span>
-        </h1>
-
-        <p className="portada-hero-subtitle">
-          Especialistas en servicios técnicos B2B: despliegue de hardware comercial, cartelería digital profesional,
-          pantallas de placa, sistemas de punto de venta (POS) y equipamiento de red con máxima trazabilidad de bodega a terreno.
-        </p>
-
-        <div className="portada-hero-ctas">
-          <Link 
-            to="/catalogo" 
-            className="portada-btn-hero-primary"
-            style={{ background: "linear-gradient(135deg, #0284c7 0%, #2563eb 100%)", boxShadow: "0 6px 20px rgba(2, 132, 199, 0.4)" }}
-          >
-            <Monitor size={18} />
-            <span>Catálogo de Monitores (Venta)</span>
-          </Link>
-
-          <button 
-            className="portada-btn-hero-secondary" 
-            onClick={() => scrollToSection("trabajos")}
-          >
-            <span>Ver Trabajos Realizados</span>
-            <ArrowRight size={18} />
-          </button>
-
-          <Link to={userProfile ? "/dashboard" : "/login"} className="portada-btn-hero-secondary">
-            {userProfile ? <LayoutDashboard size={18} /> : <ShieldCheck size={18} />}
-            <span>{userProfile ? "Ir a mi Panel de Control" : "Acceso a Plataforma Operativa"}</span>
-          </Link>
-        </div>
-
-        {/* Impact Stat Metrics Strip */}
+        {/* Pilares Operativos Sobrios */}
         <div className="portada-stats-grid">
           <div className="portada-stat-card">
             <div className="portada-stat-icon">
-              <Tv size={22} />
+              <Tv size={20} />
             </div>
             <div className="portada-stat-value">Cartelería Digital</div>
-            <div className="portada-stat-label">Montaje de Menu Boards sincronizados y pantallas de placa gran formato.</div>
+            <div className="portada-stat-label">Instalación de menús digitales sincronizados y monitores profesionales.</div>
           </div>
 
           <div className="portada-stat-card">
-            <div className="portada-stat-icon" style={{ background: "rgba(225, 29, 72, 0.15)", color: "#fb7185" }}>
-              <Building2 size={22} />
+            <div className="portada-stat-icon">
+              <Building2 size={20} />
             </div>
-            <div className="portada-stat-value">Copec & Arcoprime</div>
-            <div className="portada-stat-label">Convenios corporativos para despliegue en servicentros y locales Pronto.</div>
+            <div className="portada-stat-value">Convenios Activos</div>
+            <div className="portada-stat-label">Atención técnica y despliegue en estaciones de conveniencia y retail.</div>
           </div>
 
           <div className="portada-stat-card">
-            <div className="portada-stat-icon" style={{ background: "rgba(16, 185, 129, 0.15)", color: "#34d399" }}>
-              <Activity size={22} />
+            <div className="portada-stat-icon">
+              <Activity size={20} />
             </div>
-            <div className="portada-stat-value">99.8% Continuidad</div>
-            <div className="portada-stat-label">Soporte preventivo, correctivo y guardias de alta disponibilidad B2B.</div>
+            <div className="portada-stat-value">Continuidad Operativa</div>
+            <div className="portada-stat-label">Mantenimiento preventivo, soporte correctivo y atención programada en terreno.</div>
           </div>
 
           <div className="portada-stat-card">
-            <div className="portada-stat-icon" style={{ background: "rgba(245, 158, 11, 0.15)", color: "#fbbf24" }}>
-              <Layers size={22} />
+            <div className="portada-stat-icon">
+              <Layers size={20} />
             </div>
-            <div className="portada-stat-value">Trazabilidad Total</div>
-            <div className="portada-stat-label">Gestión de activos de extremo a extremo: Bodega Central → Terreno.</div>
+            <div className="portada-stat-value">Control de Activos</div>
+            <div className="portada-stat-label">Registro y trazabilidad de equipos desde bodega central hasta cada local.</div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SECCIÓN DEL CARRUSEL: TRABAJOS REALIZADOS (SOLICITUD EXPLÍCITA)
+          SECCIÓN DEL CARRUSEL: TRABAJOS REALIZADOS
           ==================================================================== */}
       <section id="trabajos" className="portada-section portada-section-alt">
         <div className="portada-section-inner">
           <div className="portada-section-header">
-            <div className="portada-section-tag">
-              <Monitor size={15} />
-              <span>Evidencia Fotográfica en Terreno</span>
-            </div>
+            <span className="portada-section-tag">Registro en Terreno</span>
             <h2 className="portada-section-title">
-              Nuestros Trabajos e Instalaciones
+              Trabajos e Instalaciones Realizadas
             </h2>
             <p className="portada-section-desc">
-              Conoce una muestra real de los montajes de cartelería digital, alineación de monitores profesionales,
-              pantallas de placa y equipamiento tecnológico desplegados en tiendas de retail y servicentros.
+              Muestra de montajes de cartelería digital, nivelación de monitores profesionales y equipamiento comercial ejecutados en estaciones de conveniencia y tiendas de atención al público.
             </p>
 
             {/* Barra de Administración Exclusiva para Usuarios con Rol ADMIN */}
@@ -817,8 +754,8 @@ export const Portada: React.FC = () => {
               {/* Info & Specifications Card */}
               <div className="portada-carousel-info">
                 <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", marginBottom: "6px" }}>
-                    <div className="portada-slide-badge" style={{ borderColor: currentSlide.badgeColor, color: currentSlide.badgeColor, marginBottom: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
+                    <div className="portada-slide-badge">
                       <span>{currentSlide.category}</span>
                     </div>
                     {isAdmin && (
@@ -829,7 +766,7 @@ export const Portada: React.FC = () => {
                         title="Modificar texto e imagen de esta diapositiva"
                       >
                         <Edit3 size={13} />
-                        <span>Editar Texto e Imagen</span>
+                        <span>Editar</span>
                       </button>
                     )}
                   </div>
@@ -838,8 +775,8 @@ export const Portada: React.FC = () => {
                     {currentSlide.title}
                   </h3>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "16px", color: "#38bdf8", fontSize: "0.85rem", fontWeight: 600 }}>
-                    <Building2 size={16} />
+                  <div className="portada-slide-client">
+                    <Building2 size={15} />
                     <span>{currentSlide.client}</span>
                   </div>
 
@@ -848,12 +785,12 @@ export const Portada: React.FC = () => {
                   </p>
 
                   <div className="portada-slide-features">
-                    <span style={{ fontSize: "0.76rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px", color: "#94a3b8" }}>
-                      Detalles Técnicos & Estándares
+                    <span className="portada-slide-features-title">
+                      Alcance Técnico
                     </span>
                     {currentSlide.features.map((feat, idx) => (
                       <div key={idx} className="portada-slide-feat-item">
-                        <CheckCircle2 size={16} className="portada-slide-feat-icon" />
+                        <CheckCircle2 size={15} className="portada-slide-feat-icon" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -916,21 +853,17 @@ export const Portada: React.FC = () => {
       </section>
 
       {/* ====================================================================
-          MISIÓN, VISIÓN Y OBJETIVOS ESTRATÉGICOS (REQUERIDO)
+          MISIÓN, VISIÓN Y OBJETIVOS ESTRATÉGICOS
           ==================================================================== */}
       <section id="estrategia" className="portada-section">
         <div className="portada-section-inner">
           <div className="portada-section-header">
-            <div className="portada-section-tag">
-              <Compass size={15} />
-              <span>Direccionamiento Estratégico</span>
-            </div>
+            <span className="portada-section-tag">Identidad Corporativa</span>
             <h2 className="portada-section-title">
-              Misión, Visión y Compromiso
+              Misión, Visión y Lineamientos
             </h2>
             <p className="portada-section-desc">
-              Conoce los pilares que sustentan la excelencia operativa de Sociedad de Instalaciones Marcom y
-              el rumbo estratégico hacia la vanguardia tecnológica en telecomunicaciones y retail.
+              Pilares operativos que guían el trabajo técnico de Sociedad de Instalaciones Marcom en proyectos de telecomunicaciones e infraestructura comercial.
             </p>
           </div>
 
@@ -938,99 +871,75 @@ export const Portada: React.FC = () => {
           <div className="portada-strategy-grid">
             {/* Card Misión */}
             <div className="portada-strategy-card">
-              <div className="portada-card-watermark">MISIÓN</div>
               <div className="portada-strategy-header">
-                <div className="portada-strategy-icon-box portada-icon-mision">
-                  <Target size={28} />
+                <div className="portada-strategy-icon-box">
+                  <Target size={22} />
                 </div>
                 <div>
-                  <span style={{ fontSize: "0.8rem", color: "#38bdf8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>
-                    Propósito Fundamental
-                  </span>
-                  <h3 className="portada-strategy-title">Nuestra Misión</h3>
+                  <span className="portada-card-overline">Propósito Operativo</span>
+                  <h3 className="portada-strategy-title">Misión</h3>
                 </div>
               </div>
               <p className="portada-strategy-text">
-                "Brindar soluciones operativas y tecnológicas integrales de soporte e instalación en telecomunicaciones 
-                y equipamiento comercial, garantizando continuidad de servicio y altos estándares de trazabilidad en terreno."
+                Entregar soluciones técnicas confiables de instalación, integración y mantenimiento en telecomunicaciones y equipamiento comercial, asegurando continuidad operativa y control riguroso del trabajo en terreno.
               </p>
-              <div className="portada-strategy-pills">
-                <span className="portada-strategy-pill">Continuidad de Servicio</span>
-                <span className="portada-strategy-pill">Trazabilidad en Terreno</span>
-                <span className="portada-strategy-pill">Soporte Integral</span>
-              </div>
             </div>
 
             {/* Card Visión */}
             <div className="portada-strategy-card">
-              <div className="portada-card-watermark">VISIÓN</div>
               <div className="portada-strategy-header">
-                <div className="portada-strategy-icon-box portada-icon-vision">
-                  <Compass size={28} />
+                <div className="portada-strategy-icon-box">
+                  <Compass size={22} />
                 </div>
                 <div>
-                  <span style={{ fontSize: "0.8rem", color: "#a855f7", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>
-                    Proyección de Futuro
-                  </span>
-                  <h3 className="portada-strategy-title">Nuestra Visión</h3>
+                  <span className="portada-card-overline">Proyección</span>
+                  <h3 className="portada-strategy-title">Visión</h3>
                 </div>
               </div>
               <p className="portada-strategy-text">
-                "Posicionarse como el socio estratégico preferencial a nivel nacional para la gestión tecnológica, 
-                instalación y mantenimiento de infraestructura digital en servicentros, retail e industrias afines."
+                Consolidarnos a nivel nacional como un proveedor técnico de referencia para la instalación, soporte y gestión de infraestructura audiovisual y tecnológica en estaciones de conveniencia, retail y empresas.
               </p>
-              <div className="portada-strategy-pills">
-                <span className="portada-strategy-pill">Socio Estratégico Preferencial</span>
-                <span className="portada-strategy-pill">Cobertura Nacional</span>
-                <span className="portada-strategy-pill">Liderazgo en Infraestructura Digital</span>
-              </div>
             </div>
           </div>
 
           {/* Banner Objetivos Estratégicos */}
           <div className="portada-objectives-banner">
             <div className="portada-objectives-header">
-              <div className="portada-strategy-icon-box portada-icon-objetivos">
-                <Activity size={28} />
+              <div className="portada-strategy-icon-box">
+                <Activity size={22} />
               </div>
               <div>
-                <span style={{ fontSize: "0.8rem", color: "#f59e0b", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>
-                  Ruta de Crecimiento & Innovación
-                </span>
-                <h3 className="portada-objectives-title">Objetivos Estratégicos</h3>
+                <span className="portada-card-overline">Gestión Interna</span>
+                <h3 className="portada-objectives-title">Objetivos Operacionales</h3>
               </div>
             </div>
 
             <p className="portada-objectives-intro">
-              "Modernizar los procesos operativos internos mediante la digitalización y centralización de la información, 
-              permitiendo trazabilidad de activos desde bodega hacia terreno y optimizando la facturación y los convenios corporativos."
+              Estandarizar la gestión técnica mediante registros centralizados que conectan el inventario en bodega con las órdenes ejecutadas en terreno y la administración de convenios.
             </p>
 
             <div className="portada-objectives-grid">
               <div className="portada-objective-item">
                 <div className="portada-obj-num">01</div>
-                <h4 className="portada-obj-headline">Digitalización y Centralización</h4>
+                <h4 className="portada-obj-headline">Centralización Operativa</h4>
                 <p className="portada-obj-desc">
-                  Eliminación de procesos manuales y planillas dispersas mediante un ecosistema digital cloud unificado
-                  que conecta órdenes de trabajo, evidencias fotográficas y reportes en tiempo real.
+                  Consolidación de órdenes de trabajo, respaldos fotográficos de recepción y reportes técnicos en una sola plataforma de gestión.
                 </p>
               </div>
 
               <div className="portada-objective-item">
                 <div className="portada-obj-num">02</div>
-                <h4 className="portada-obj-headline">Trazabilidad Bodega → Terreno</h4>
+                <h4 className="portada-obj-headline">Trazabilidad Bodega a Terreno</h4>
                 <p className="portada-obj-desc">
-                  Control riguroso de cada número de serie y activo tecnológico: recepción en bodega central, despacho a cuadrillas,
-                  instalación física en servicentro y registro fotográfico de puesta en marcha.
+                  Seguimiento de números de serie y activos desde su ingreso a bodega central hasta su despacho, montaje y puesta en marcha en el local.
                 </p>
               </div>
 
               <div className="portada-objective-item">
                 <div className="portada-obj-num">03</div>
-                <h4 className="portada-obj-headline">Optimización de Convenios y Cobros</h4>
+                <h4 className="portada-obj-headline">Gestión de Convenios y Facturación</h4>
                 <p className="portada-obj-desc">
-                  Transparencia absoluta con clientes en convenio (Copec, Arcoprime), facilitando la conciliación de órdenes finalizadas,
-                  cotizaciones ágiles y procesos de facturación electrónica sin fricción.
+                  Orden administrativo para clientes con convenio en estaciones de conveniencia y locales comerciales, facilitando cotizaciones, conciliación de órdenes y facturación.
                 </p>
               </div>
             </div>
@@ -1044,16 +953,12 @@ export const Portada: React.FC = () => {
       <section id="servicios" className="portada-section portada-section-alt">
         <div className="portada-section-inner">
           <div className="portada-section-header">
-            <div className="portada-section-tag">
-              <Cpu size={15} />
-              <span>Soluciones Integrales</span>
-            </div>
+            <span className="portada-section-tag">Especialidades</span>
             <h2 className="portada-section-title">
-              Servicios Técnicos Especializados B2B
+              Servicios Técnicos B2B
             </h2>
             <p className="portada-section-desc">
-              Garantizamos continuidad operativa y despliegue rápido de infraestructura tecnológica corporativa
-              con estándares industriales rigurosos.
+              Ejecución en terreno para proyectos de implementación tecnológica, recambio de equipamiento y mantenimiento continuo.
             </p>
           </div>
 
@@ -1062,75 +967,67 @@ export const Portada: React.FC = () => {
             <div className="portada-service-card">
               <div>
                 <div className="portada-service-icon-wrap">
-                  <Monitor size={24} />
+                  <Monitor size={22} />
                 </div>
-                <h3 className="portada-service-title">Cartelería Digital & Menu Boards</h3>
+                <h3 className="portada-service-title">Cartelería Digital y Menús</h3>
                 <p className="portada-service-desc">
-                  Instalación de pantallas de placa, monitores de gran formato y menús digitales sincronizados
-                  sobre líneas de cajas y zonas de atención para servicentros y retail.
+                  Montaje de monitores comerciales, pantallas de gran formato y bancadas sincronizadas sobre líneas de cajas y áreas de atención.
                 </p>
               </div>
               <div className="portada-service-tags">
-                <span className="portada-service-tag">Digital Signage</span>
-                <span className="portada-service-tag">Displays 4K</span>
-                <span className="portada-service-tag">Soportes Especiales</span>
+                <span className="portada-service-tag">Monitores Comerciales</span>
+                <span className="portada-service-tag">Soportes Estructurales</span>
               </div>
             </div>
 
             {/* Card 2 */}
             <div className="portada-service-card">
               <div>
-                <div className="portada-service-icon-wrap" style={{ background: "rgba(225, 29, 72, 0.12)", color: "#fb7185" }}>
-                  <CreditCard size={24} />
+                <div className="portada-service-icon-wrap">
+                  <CreditCard size={22} />
                 </div>
-                <h3 className="portada-service-title">Sistemas POS & Hardware Comercial</h3>
+                <h3 className="portada-service-title">Sistemas POS y Periféricos</h3>
                 <p className="portada-service-desc">
-                  Montaje, conexión, reemplazo preventivo y configuración de terminales de punto de venta, impresoras térmicas,
-                  lectores de código y cajas registradoras en terreno.
+                  Instalación, conexión y reemplazo de terminales de punto de venta, impresoras térmicas, lectores y equipamiento de caja.
                 </p>
               </div>
               <div className="portada-service-tags">
-                <span className="portada-service-tag">Punto de Venta POS</span>
-                <span className="portada-service-tag">Cajeros Automáticos</span>
-                <span className="portada-service-tag">Periféricos Comerciales</span>
+                <span className="portada-service-tag">Terminales POS</span>
+                <span className="portada-service-tag">Hardware de Caja</span>
               </div>
             </div>
 
             {/* Card 3 */}
             <div className="portada-service-card">
               <div>
-                <div className="portada-service-icon-wrap" style={{ background: "rgba(16, 185, 129, 0.12)", color: "#34d399" }}>
-                  <Wifi size={24} />
+                <div className="portada-service-icon-wrap">
+                  <Wifi size={22} />
                 </div>
-                <h3 className="portada-service-title">Equipamiento de Red & Conectividad</h3>
+                <h3 className="portada-service-title">Redes y Conectividad</h3>
                 <p className="portada-service-desc">
-                  Instalación y certificación de cableado estructurado, racks de telecomunicaciones, routers de misión crítica,
-                  switches administrables y puntos de acceso Wi-Fi empresarial.
+                  Tendido y ordenamiento de cableado estructurado, gabinetes de comunicaciones, switches y puntos de acceso inalámbricos.
                 </p>
               </div>
               <div className="portada-service-tags">
-                <span className="portada-service-tag">Cableado UTP/STP</span>
-                <span className="portada-service-tag">Racks & Patch Panels</span>
-                <span className="portada-service-tag">Wi-Fi Corporativo</span>
+                <span className="portada-service-tag">Cableado UTP</span>
+                <span className="portada-service-tag">Racks y Comunicaciones</span>
               </div>
             </div>
 
             {/* Card 4 */}
             <div className="portada-service-card">
               <div>
-                <div className="portada-service-icon-wrap" style={{ background: "rgba(245, 158, 11, 0.12)", color: "#fbbf24" }}>
-                  <ShieldCheck size={24} />
+                <div className="portada-service-icon-wrap">
+                  <ShieldCheck size={22} />
                 </div>
-                <h3 className="portada-service-title">Soporte Técnico & Mantenimiento SLA</h3>
+                <h3 className="portada-service-title">Mantenimiento y Soporte</h3>
                 <p className="portada-service-desc">
-                  Cuadrillas de técnicos certificados en terreno para atención rápida de incidencias, visitas de mantenimiento
-                  preventivo programado y diagnóstico de equipamiento bajo convenio.
+                  Visitas técnicas preventivas y correctivas en terreno, diagnóstico de fallas y reemplazo controlado de unidades bajo convenio.
                 </p>
               </div>
               <div className="portada-service-tags">
-                <span className="portada-service-tag">SLA 24/7</span>
-                <span className="portada-service-tag">Visitas Preventivas</span>
-                <span className="portada-service-tag">Trazabilidad Móvil</span>
+                <span className="portada-service-tag">Mantenimiento</span>
+                <span className="portada-service-tag">Atención en Terreno</span>
               </div>
             </div>
           </div>
@@ -1138,52 +1035,51 @@ export const Portada: React.FC = () => {
       </section>
 
       {/* ====================================================================
-          CLIENTES Y CONVENIOS CORPORATIVOS
+          CONVENIOS OPERATIVOS (SIN MARCAS ESPECÍFICAS)
           ==================================================================== */}
-      <section id="clientes" className="portada-section">
+      <section id="convenios" className="portada-section">
         <div className="portada-section-inner">
           <div className="portada-clients-banner">
             <span className="portada-clients-kicker">
-              Confianza & Alianzas Estratégicas
+              Cobertura y Modalidad de Trabajo
             </span>
             <h2 className="portada-clients-title">
-              Convenios Corporativos con Grandes Marcas
+              Convenios en Estaciones de Conveniencia y Retail
             </h2>
             <p className="portada-clients-desc">
-              Marcom provee servicios continuos en despliegue tecnológico y soporte técnico de campo para las principales
-              redes de servicentros y locales de conveniencia del país.
+              Contamos con convenios operativos vigentes para la instalación, mantención y soporte técnico de pantallas y equipamiento tecnológico en estaciones de conveniencia, tiendas de atención rápida y cadenas comerciales.
             </p>
 
             <div className="portada-clients-grid">
               <div className="portada-client-badge">
-                <span className="portada-client-dot" />
+                <Building2 size={20} className="portada-client-icon" />
                 <div style={{ textAlign: "left" }}>
-                  <span className="portada-client-name">Copec S.A.</span>
-                  <span className="portada-client-type">Red de Estaciones de Servicio Nacional</span>
+                  <span className="portada-client-name">Estaciones de Conveniencia</span>
+                  <span className="portada-client-type">Convenios de instalación y soporte continuo en locales</span>
                 </div>
               </div>
 
               <div className="portada-client-badge">
-                <span className="portada-client-dot" style={{ background: "#f59e0b", boxShadow: "0 0 10px #f59e0b" }} />
+                <Monitor size={20} className="portada-client-icon" />
                 <div style={{ textAlign: "left" }}>
-                  <span className="portada-client-name">Arcoprime Ltda.</span>
-                  <span className="portada-client-type">Cadenas de Tiendas Pronto & Pronto Copec</span>
+                  <span className="portada-client-name">Tiendas y Franquicias</span>
+                  <span className="portada-client-type">Implementación de cartelería digital y puntos de venta</span>
                 </div>
               </div>
 
               <div className="portada-client-badge">
-                <span className="portada-client-dot" style={{ background: "#38bdf8", boxShadow: "0 0 10px #38bdf8" }} />
+                <Cpu size={20} className="portada-client-icon" />
                 <div style={{ textAlign: "left" }}>
-                  <span className="portada-client-name">Retail & Corporaciones</span>
-                  <span className="portada-client-type">Cadenas Comerciales y Franquiciados</span>
+                  <span className="portada-client-name">Clientes Corporativos</span>
+                  <span className="portada-client-type">Proyectos técnicos de conectividad y mantenimiento B2B</span>
                 </div>
               </div>
             </div>
 
             <div className="portada-clients-protocol-pill">
-              <ShieldCheck size={18} color="#10b981" />
+              <ShieldCheck size={17} />
               <span>
-                Protocolos certificados de seguridad en estaciones de servicio y normativa técnica de telecomunicaciones
+                Cumplimiento de protocolos de seguridad en terreno y normativa técnica de telecomunicaciones
               </span>
             </div>
           </div>
@@ -1236,58 +1132,50 @@ export const Portada: React.FC = () => {
       </section>
 
       {/* ====================================================================
-          SECCIÓN DE CONTACTO: CALL-TO-ACTION A NUEVA VENTANA
+          SECCIÓN DE CONTACTO: CALL-TO-ACTION
           ==================================================================== */}
       <section id="contacto" className="portada-section">
         <div className="portada-section-inner" style={{ textAlign: "center" }}>
           <div className="portada-cta-card">
-            <div className="portada-cta-badge">
-              <MessageSquare size={14} />
-              <span>Canal de Atención Directo & Soporte B2B</span>
-            </div>
+            <span className="portada-cta-badge">Contacto Comercial y Técnico</span>
 
             <h2 className="portada-cta-title">
-              ¿Tienes un requerimiento o consulta técnica?
+              ¿Necesitas evaluar una instalación o convenio de soporte?
             </h2>
 
             <p className="portada-cta-desc">
-              Estamos a tu disposición para evaluar proyectos de cartelería digital, menú boards, equipamiento POS o soporte técnico en terreno.
+              Contáctanos para coordinar proyectos de cartelería digital, equipamiento POS, redes o mantenimiento técnico en terreno.
             </p>
 
-            <div style={{ display: "flex", justifyContent: "center", gap: "16px", flexWrap: "wrap", marginBottom: "36px" }}>
-              <a 
-                href="/contacto" 
-                target="_blank" 
-                rel="noopener noreferrer" 
+            <div style={{ display: "flex", justifyContent: "center", gap: "14px", flexWrap: "wrap", marginBottom: "32px" }}>
+              <Link 
+                to="/contacto" 
                 className="portada-btn-hero-primary"
-                style={{ fontSize: "1rem", padding: "14px 34px", textDecoration: "none" }}
               >
-                <MessageSquare size={18} />
-                <span>Contáctanos</span>
-                <ArrowRight size={17} />
-              </a>
+                <MessageSquare size={17} />
+                <span>Formulario de Contacto</span>
+              </Link>
 
               <Link 
                 to={userProfile ? "/dashboard" : "/login"} 
                 className="portada-btn-hero-secondary"
-                style={{ textDecoration: "none" }}
               >
-                <span>{userProfile ? "Ir a mi Panel de Control" : "Acceso Portal Clientes"}</span>
+                <span>{userProfile ? "Ir al Panel de Control" : "Acceso Portal Clientes"}</span>
               </Link>
             </div>
 
             <div className="portada-cta-contact-strip">
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Mail size={16} className="portada-cta-icon" />
+                <Mail size={15} className="portada-cta-icon" />
                 <span>contacto@marcomchile.cl</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Phone size={16} className="portada-cta-icon" />
-                <span>+56 9 8450 1200 / Mesa de Ayuda</span>
+                <Phone size={15} className="portada-cta-icon" />
+                <span>+56 9 8450 1200</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <MapPin size={16} className="portada-cta-icon" />
-                <span>Santiago, Chile (Cobertura Nacional)</span>
+                <MapPin size={15} className="portada-cta-icon" />
+                <span>Santiago, Chile · Cobertura Nacional</span>
               </div>
             </div>
           </div>
@@ -1769,10 +1657,10 @@ export const Portada: React.FC = () => {
               <h4 className="portada-footer-col-title">Navegación</h4>
               <ul className="portada-footer-links">
                 <li><a href="#hero" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("hero"); }}>Inicio</a></li>
-                <li><a href="#servicios" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("servicios"); }}>Servicios B2B</a></li>
                 <li><a href="#trabajos" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("trabajos"); }}>Trabajos Realizados</a></li>
-                <li><a href="#estrategia" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("estrategia"); }}>Misión & Visión</a></li>
-                <li><a href="#clientes" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("clientes"); }}>Convenios</a></li>
+                <li><a href="#servicios" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("servicios"); }}>Servicios B2B</a></li>
+                <li><a href="#estrategia" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("estrategia"); }}>Misión y Visión</a></li>
+                <li><a href="#convenios" className="portada-footer-link" onClick={(e) => { e.preventDefault(); scrollToSection("convenios"); }}>Convenios</a></li>
               </ul>
             </div>
 
@@ -1788,12 +1676,12 @@ export const Portada: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="portada-footer-col-title">Clientes en Convenio</h4>
+              <h4 className="portada-footer-col-title">Convenios Operativos</h4>
               <p style={{ fontSize: "0.85rem", color: "#94a3b8", lineHeight: 1.6, marginBottom: "14px" }}>
-                Convenios corporativos vigentes con Copec S.A. y Arcoprime Ltda. para cartelería digital, menú boards, sistemas POS y redes.
+                Convenios vigentes en estaciones de conveniencia y locales comerciales para cartelería digital, sistemas POS y conectividad.
               </p>
-              <div style={{ display: "inline-block", background: "rgba(56, 189, 248, 0.1)", border: "1px solid rgba(56, 189, 248, 0.25)", color: "#38bdf8", padding: "6px 12px", borderRadius: "6px", fontSize: "0.8rem", fontWeight: 600 }}>
-                Disponibilidad 24/7 en Terreno
+              <div className="portada-footer-tag">
+                Soporte Técnico en Terreno
               </div>
             </div>
           </div>

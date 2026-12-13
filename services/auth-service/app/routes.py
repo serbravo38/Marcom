@@ -610,7 +610,7 @@ def get_all_users(
     skip: int = 0, 
     limit: int = 100, 
     db: Session = Depends(get_db),
-    current_user: models.Usuario = Depends(auth.require_role([models.RolUsuario.ADMIN]))
+    current_user: models.Usuario = Depends(auth.require_role([models.RolUsuario.ADMIN, models.RolUsuario.JEFE_BODEGA]))
 ):
     return crud.obtener_usuarios(db, skip=skip, limit=limit)
 

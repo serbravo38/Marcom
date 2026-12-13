@@ -27,15 +27,13 @@ import {
   User,
   Settings,
   Globe,
-  Monitor,
-  TrendingUp,
-  Tv,
   FileSpreadsheet,
   ShieldCheck,
   X
 } from "lucide-react";
 import { ProfileModal } from "./ProfileModal";
-import type { Usuario } from "../services/auth";
+import { authService, type Usuario, type Convenio } from "../services/auth";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -45,6 +43,13 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   // Estado de visibilidad del modal de perfil de usuario
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [agreements, setAgreements] = useState<Convenio[]>([]);
+  const [isSidebarClientOpen, setIsSidebarClientOpen] = useState(false);
+  const { selectedConvenioId, selectedConvenioName, setSelectedConvenio } = useGlobalFilter();
+
+  React.useEffect(() => {
+    authService.getAgreements().then((res) => setAgreements(res || [])).catch(() => {});
+  }, []);
   // Estado del usuario activo recuperado de la sesión local
   const [currentUser, setCurrentUser] = useState<Usuario | null>(() => {
     const userJson = localStorage.getItem("marcom_user");
@@ -176,47 +181,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
           </NavLink>
         )}
 
-        {/* Catálogo de Monitores Reacondicionados */}
-        <NavLink 
-          to="/catalogo" 
-          className="sidebar-link"
-          style={{ opacity: 0.95 }}
-          title="Ver catálogo de ventas de monitores reacondicionados"
-        >
-          <Monitor size={20} />
-          <span>Catálogo Monitores</span>
-        </NavLink>
-
-        {/* Gestión de Catálogo de Monitores - Exclusivo ADMIN */}
-        {currentUser && currentUser.rol === "ADMIN" && (
-          <NavLink 
-            to="/admin/monitores" 
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
-            title="Administración CRUD de monitores del catálogo"
-          >
-            <Tv size={20} />
-            <span>Gestión Monitores</span>
-          </NavLink>
-        )}
-
-        {/* Control de Ventas de Monitores - Exclusivo ADMIN */}
-        {currentUser && currentUser.rol === "ADMIN" && (
-          <NavLink 
-            to="/ventas" 
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
-            title="Control de ventas y métricas comerciales"
-          >
-            <TrendingUp size={20} />
-            <span>Control de Ventas</span>
-          </NavLink>
-        )}
-
-        {/* Control de Facturación y Libro de Ventas CSV - Exclusivo ADMIN */}
+        {/* Control de Facturación - Exclusivo ADMIN */}
         {currentUser && currentUser.rol === "ADMIN" && (
           <NavLink 
             to="/facturacion" 
             className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
-            title="Control general de facturación y libro de ventas CSV"
+            title="Control general de facturación y exportación contable CSV"
           >
             <FileSpreadsheet size={20} />
             <span>Facturación</span>
@@ -239,12 +209,84 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       <div className="sidebar-footer">
         {/* Selector de Ámbito de Cliente - Solo visible para Administradores y Jefatura */}
         {currentUser && ["ADMIN", "JEFE_BODEGA"].includes(currentUser.rol) && (
-          <div className="sidebar-client-dropdown" title="Cambiar filtro de cliente">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <Boxes size={16} style={{ color: "#38bdf8" }} />
-              <span>Todos los Clientes</span>
+          <div style={{ position: "relative" }}>
+            {isSidebarClientOpen && (
+              <div
+                className="header-floating-dropdown animate-fade-in"
+                style={{
+                  position: "absolute",
+                  bottom: "calc(100% + 8px)",
+                  left: 0,
+                  right: 0,
+                  borderRadius: "12px",
+                  padding: "6px",
+                  zIndex: 1300,
+                  maxHeight: "220px",
+                  overflowY: "auto",
+                }}
+              >
+                <button
+                  type="button"
+                  className="header-dropdown-item"
+                  onClick={() => {
+                    setSelectedConvenio("", "");
+                    setIsSidebarClientOpen(false);
+                  }}
+                  style={{
+                    width: "100%",
+                    textAlign: "left",
+                    padding: "8px 10px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: !selectedConvenioId ? "rgba(2, 132, 199, 0.16)" : "transparent",
+                    color: "inherit",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Todos los Clientes
+                </button>
+                {agreements.map((agr) => (
+                  <button
+                    key={agr.convenio_id}
+                    type="button"
+                    className="header-dropdown-item"
+                    onClick={() => {
+                      setSelectedConvenio(String(agr.convenio_id), agr.nombre_empresa);
+                      setIsSidebarClientOpen(false);
+                    }}
+                    style={{
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "8px 10px",
+                      borderRadius: "8px",
+                      border: "none",
+                      background: String(selectedConvenioId) === String(agr.convenio_id) ? "rgba(2, 132, 199, 0.16)" : "transparent",
+                      color: "inherit",
+                      fontSize: "0.79rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div style={{ fontWeight: 600 }}>{agr.nombre_empresa}</div>
+                    <div style={{ fontSize: "0.69rem", opacity: 0.7 }}>RUT: {agr.rut}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div
+              className="sidebar-client-dropdown"
+              title="Cambiar filtro de cliente"
+              onClick={() => setIsSidebarClientOpen((prev) => !prev)}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                <Boxes size={16} style={{ color: "#38bdf8", flexShrink: 0 }} />
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {selectedConvenioName || "Todos los Clientes"}
+                </span>
+              </div>
+              <span style={{ fontSize: "0.7rem", color: "#64748b" }}>{isSidebarClientOpen ? "▲" : "▼"}</span>
             </div>
-            <span style={{ fontSize: "0.7rem", color: "#64748b" }}>▼</span>
           </div>
         )}
 

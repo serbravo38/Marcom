@@ -27,6 +27,7 @@ import { inventoryService } from "../services/inventory";
 import { authService, type Convenio } from "../services/auth";
 import { LocationWeatherBadge } from "../components/LocationWeatherBadge";
 import { generateQrMatrix } from "../utils/qrGenerator";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 const REGIONES_MAP_JS: Record<number, string> = {
   1: "Región de Tarapacá",
@@ -673,6 +674,50 @@ export const Inventory: React.FC = () => {
     }
   };
 
+  const { selectedConvenioId, globalSearchQuery } = useGlobalFilter();
+  const qInv = globalSearchQuery.trim().toLowerCase();
+
+  const filteredLocations = locations.filter((l) => {
+    if (selectedConvenioId && String(l.convenio_id) !== String(selectedConvenioId)) return false;
+    if (
+      qInv &&
+      !l.nombre?.toLowerCase().includes(qInv) &&
+      !l.codigo_local?.toLowerCase().includes(qInv) &&
+      !l.comuna?.toLowerCase().includes(qInv) &&
+      !l.region?.toLowerCase().includes(qInv) &&
+      !l.direccion?.toLowerCase().includes(qInv) &&
+      !l.nombre_encargado?.toLowerCase().includes(qInv)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const allowedLocIds = new Set(
+    locations
+      .filter((l) => !selectedConvenioId || String(l.convenio_id) === String(selectedConvenioId))
+      .map((l) => l.ubicacion_id)
+  );
+
+  const filteredAssets = assets.filter((asset) => {
+    if (selectedConvenioId && !allowedLocIds.has(asset.ubicacion_actual_id)) return false;
+    if (qInv) {
+      const prod = asset.producto || products.find((p) => p.producto_id === asset.producto_id);
+      const loc = asset.ubicacion_actual || locations.find((l) => l.ubicacion_id === asset.ubicacion_actual_id);
+      const match =
+        asset.numero_serie?.toLowerCase().includes(qInv) ||
+        asset.codigo_qr?.toLowerCase().includes(qInv) ||
+        asset.estado_actual?.toLowerCase().includes(qInv) ||
+        prod?.nombre?.toLowerCase().includes(qInv) ||
+        prod?.sku?.toLowerCase().includes(qInv) ||
+        loc?.nombre?.toLowerCase().includes(qInv) ||
+        loc?.codigo_local?.toLowerCase().includes(qInv) ||
+        loc?.comuna?.toLowerCase().includes(qInv);
+      if (!match) return false;
+    }
+    return true;
+  });
+
   return (
     <div className="inventory-view animate-fade-in">
       {error && (
@@ -741,9 +786,9 @@ export const Inventory: React.FC = () => {
               </div>
 
               <div className="table-responsive">
-                {assets.length === 0 ? (
+                {filteredAssets.length === 0 ? (
                   <p style={{ color: "hsl(var(--text-muted))", textAlign: "center", padding: "20px" }}>
-                    No hay activos registrados en bodega.
+                    No se encontraron activos para el filtro o búsqueda actual.
                   </p>
                 ) : (
                   <table className="premium-table">
@@ -759,7 +804,7 @@ export const Inventory: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {assets.map((asset) => {
+                      {filteredAssets.map((asset) => {
                         const prod = asset.producto || products.find(p => p.producto_id === asset.producto_id);
                         const loc = asset.ubicacion_actual || locations.find(l => l.ubicacion_id === asset.ubicacion_actual_id);
                         return (
@@ -893,9 +938,9 @@ export const Inventory: React.FC = () => {
               </div>
 
               <div className="table-responsive">
-                {locations.length === 0 ? (
+                {filteredLocations.length === 0 ? (
                   <p style={{ color: "hsl(var(--text-muted))", textAlign: "center", padding: "20px" }}>
-                    No hay ubicaciones o locales registrados.
+                    No se encontraron ubicaciones o locales para el filtro o búsqueda actual.
                   </p>
                 ) : (
                   <table className="premium-table">
@@ -915,7 +960,7 @@ export const Inventory: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {locations.map((loc) => {
+                      {filteredLocations.map((loc) => {
                         const agreement = agreements.find(a => a.convenio_id === loc.convenio_id);
                         return (
                           <tr key={loc.ubicacion_id}>
@@ -1163,19 +1208,16 @@ export const Inventory: React.FC = () => {
             display: "flex", 
             flexDirection: "column", 
             borderRadius: "16px", 
-            background: "#121625", 
-            border: "1px solid rgba(255,255,255,0.12)",
-            boxShadow: "0 30px 100px rgba(0,0,0,0.9)",
             overflow: "hidden" 
           }}>
             {/* Header Fijo */}
             <div style={{ 
               padding: "16px 28px", 
-              borderBottom: "1px solid rgba(255,255,255,0.08)", 
+              borderBottom: "1px solid var(--glass-border)", 
               display: "flex", 
               alignItems: "center", 
               justifyContent: "space-between", 
-              background: "rgba(255,255,255,0.02)",
+              background: "rgba(56, 189, 248, 0.03)",
               flexShrink: 0 
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -1212,10 +1254,10 @@ export const Inventory: React.FC = () => {
                 <div style={{ 
                   display: "flex", 
                   gap: "6px", 
-                  background: "rgba(255,255,255,0.04)",
+                  background: "rgba(56, 189, 248, 0.06)",
                   padding: "3px",
                   borderRadius: "8px",
-                  border: "1px solid rgba(255,255,255,0.08)"
+                  border: "1px solid var(--glass-border)"
                 }}>
                   <button
                     type="button"
@@ -1265,7 +1307,7 @@ export const Inventory: React.FC = () => {
                 <button 
                   className="modal-close" 
                   onClick={closeModals}
-                  style={{ position: "static", padding: "6px", borderRadius: "6px", background: "rgba(255,255,255,0.05)" }}
+                  style={{ position: "static", padding: "6px", borderRadius: "6px" }}
                 >
                   <X size={18} />
                 </button>
@@ -1289,7 +1331,7 @@ export const Inventory: React.FC = () => {
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     
                     {/* Tarjeta Identificación */}
-                    <div style={{ background: "rgba(255,255,255,0.018)", border: "1px solid rgba(255,255,255,0.06)", padding: "16px 20px", borderRadius: "10px" }}>
+                    <div style={{ background: "rgba(56, 189, 248, 0.03)", border: "1px solid var(--glass-border)", padding: "16px 20px", borderRadius: "10px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "12px", color: "hsl(var(--primary))", fontSize: "0.8rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                         <Briefcase size={15} />
                         <span>Identificación y Empresa</span>
@@ -1311,7 +1353,7 @@ export const Inventory: React.FC = () => {
                           <label style={{ fontSize: "0.78rem", fontWeight: 500 }}>Convenio Cliente</label>
                           <select 
                             className="glass-input" 
-                            style={{ background: "#181d2e", padding: "8px 12px", fontSize: "0.85rem" }} 
+                            style={{ padding: "8px 12px", fontSize: "0.85rem" }} 
                             value={locAgreementId} 
                             onChange={e=>setLocAgreementId(e.target.value)}
                           >
@@ -1336,7 +1378,7 @@ export const Inventory: React.FC = () => {
                     </div>
 
                     {/* Tarjeta Ubicación Geográfica */}
-                    <div style={{ background: "rgba(255,255,255,0.018)", border: "1px solid rgba(255,255,255,0.06)", padding: "16px 20px", borderRadius: "10px" }}>
+                    <div style={{ background: "rgba(56, 189, 248, 0.03)", border: "1px solid var(--glass-border)", padding: "16px 20px", borderRadius: "10px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "12px", color: "hsl(var(--primary))", fontSize: "0.8rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                         <MapPin size={15} />
                         <span>Ubicación Geográfica</span>
@@ -1425,7 +1467,7 @@ export const Inventory: React.FC = () => {
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     
                     {/* Tarjeta Contacto */}
-                    <div style={{ background: "rgba(255,255,255,0.018)", border: "1px solid rgba(255,255,255,0.06)", padding: "16px 20px", borderRadius: "10px" }}>
+                    <div style={{ background: "rgba(56, 189, 248, 0.03)", border: "1px solid var(--glass-border)", padding: "16px 20px", borderRadius: "10px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "12px", color: "hsl(var(--primary))", fontSize: "0.8rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>
                         <User size={15} />
                         <span>Contacto del Encargado en Terreno</span>
@@ -1471,8 +1513,8 @@ export const Inventory: React.FC = () => {
 
                     {/* Tarjeta de Resumen en Vivo */}
                     <div style={{ 
-                      background: "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)", 
-                      border: "1px dashed rgba(255,255,255,0.14)", 
+                      background: "linear-gradient(135deg, rgba(56, 189, 248, 0.06) 0%, rgba(37, 99, 235, 0.02) 100%)", 
+                      border: "1px dashed var(--glass-border)", 
                       padding: "16px 18px", 
                       borderRadius: "10px",
                       display: "flex",
@@ -1492,7 +1534,7 @@ export const Inventory: React.FC = () => {
                           {locCode ? (
                             <span className="badge secondary" style={{ fontSize: "0.74rem", padding: "2px 6px" }}>{locCode}</span>
                           ) : null}
-                          <span style={{ fontWeight: 600, fontSize: "0.95rem", color: "#fff" }}>
+                          <span style={{ fontWeight: 600, fontSize: "0.95rem", color: "hsl(var(--text-primary))" }}>
                             {locName || "Nombre del Local / Bodega"}
                           </span>
                         </div>
@@ -1509,7 +1551,7 @@ export const Inventory: React.FC = () => {
 
                         {locManagerName ? (
                           <div style={{ fontSize: "0.76rem", color: "hsl(var(--text-muted))", marginTop: "4px" }}>
-                            👤 Encargado: <strong style={{ color: "#fff" }}>{locManagerName}</strong> {locManagerPhone ? `(${locManagerPhone})` : ""}
+                            👤 Encargado: <strong style={{ color: "hsl(var(--text-primary))" }}>{locManagerName}</strong> {locManagerPhone ? `(${locManagerPhone})` : ""}
                           </div>
                         ) : null}
                       </div>
@@ -1528,8 +1570,8 @@ export const Inventory: React.FC = () => {
               {/* Footer Fijo */}
               <div style={{ 
                 padding: "14px 28px", 
-                borderTop: "1px solid rgba(255,255,255,0.08)", 
-                background: "rgba(10,14,24,0.6)", 
+                borderTop: "1px solid var(--glass-border)", 
+                background: "rgba(56, 189, 248, 0.03)", 
                 display: "flex", 
                 justifyContent: "flex-end", 
                 gap: "12px", 
@@ -1574,7 +1616,7 @@ export const Inventory: React.FC = () => {
           <div className="modal-content glass-panel" style={{ maxWidth: "750px", width: "95vw", maxHeight: "90vh", display: "flex", flexDirection: "column", padding: 0, overflow: "hidden" }}>
             
             {/* Header */}
-            <div style={{ padding: "20px 28px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(15,20,35,0.5)" }}>
+            <div style={{ padding: "20px 28px", borderBottom: "1px solid var(--glass-border)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(56, 189, 248, 0.03)" }}>
               <div>
                 <h3 style={{ margin: 0, fontWeight: 600, display: "flex", alignItems: "center", gap: "8px" }} className="accent-text-gradient">
                   <FileSpreadsheet size={22} />
@@ -1584,7 +1626,7 @@ export const Inventory: React.FC = () => {
                   Carga directamente un archivo <strong>.CSV</strong> o pega los datos para registrar y actualizar locales EDS en la base de datos.
                 </p>
               </div>
-              <button className="modal-close" onClick={closeModals} style={{ position: "static", background: "rgba(255,255,255,0.05)", padding: "6px", borderRadius: "6px" }}>
+              <button className="modal-close" onClick={closeModals} style={{ position: "static", padding: "6px", borderRadius: "6px" }}>
                 <X size={18} />
               </button>
             </div>
@@ -1605,7 +1647,7 @@ export const Inventory: React.FC = () => {
                     <label style={{ fontSize: "0.78rem", fontWeight: 500 }}>Convenio a Asociar (Opcional)</label>
                     <select 
                       className="glass-input" 
-                      style={{ background: "#181d2e", padding: "8px 12px", fontSize: "0.85rem" }}
+                      style={{ padding: "8px 12px", fontSize: "0.85rem" }}
                       value={bulkAgreementId}
                       onChange={e => setBulkAgreementId(e.target.value)}
                     >
@@ -1647,11 +1689,11 @@ export const Inventory: React.FC = () => {
                     {/* Drag & Drop Zone */}
                     <div 
                       style={{ 
-                        border: "2px dashed rgba(255,255,255,0.18)", 
+                        border: "2px dashed var(--glass-border)", 
                         borderRadius: "12px", 
                         padding: "30px 20px", 
                         textAlign: "center",
-                        background: bulkFileName ? "rgba(46, 213, 115, 0.04)" : "rgba(255,255,255,0.015)",
+                        background: bulkFileName ? "rgba(46, 213, 115, 0.04)" : "rgba(56, 189, 248, 0.03)",
                         transition: "all 0.2s ease",
                         position: "relative",
                         cursor: "pointer"
@@ -1669,7 +1711,7 @@ export const Inventory: React.FC = () => {
                       {bulkFileName ? (
                         <div>
                           <CheckCircle2 size={40} style={{ color: "#2ed573", margin: "0 auto 10px auto" }} />
-                          <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "#fff" }}>
+                          <h4 style={{ margin: "0 0 6px 0", fontSize: "1rem", color: "hsl(var(--text-primary))" }}>
                             {bulkFileName}
                           </h4>
                           <span className="badge success" style={{ fontSize: "0.8rem", padding: "4px 10px" }}>
@@ -1682,7 +1724,7 @@ export const Inventory: React.FC = () => {
                       ) : (
                         <div>
                           <UploadCloud size={40} style={{ color: "hsl(var(--accent-primary))", margin: "0 auto 10px auto" }} />
-                          <h4 style={{ margin: "0 0 6px 0", fontSize: "0.95rem", color: "#fff" }}>
+                          <h4 style={{ margin: "0 0 6px 0", fontSize: "0.95rem", color: "hsl(var(--text-primary))" }}>
                             Selecciona o arrastra tu archivo CSV aquí
                           </h4>
                           <p style={{ margin: 0, fontSize: "0.8rem", color: "hsl(var(--text-muted))" }}>
@@ -1781,8 +1823,8 @@ export const Inventory: React.FC = () => {
               {/* Footer Fijo */}
               <div style={{ 
                 padding: "16px 28px", 
-                borderTop: "1px solid rgba(255,255,255,0.08)", 
-                background: "rgba(10,14,24,0.6)", 
+                borderTop: "1px solid var(--glass-border)", 
+                background: "rgba(56, 189, 248, 0.03)", 
                 display: "flex", 
                 justifyContent: "flex-end", 
                 gap: "12px",
@@ -1890,7 +1932,7 @@ export const Inventory: React.FC = () => {
             <form onSubmit={handleSaveAsset}>
               <div className="form-group">
                 <label>Producto en Catálogo</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={assetProductId} onChange={e=>setAssetProductId(e.target.value)} required>
+                <select className="glass-input" value={assetProductId} onChange={e=>setAssetProductId(e.target.value)} required>
                   <option value="">Selecciona un modelo...</option>
                   {products.map(p=><option key={p.producto_id} value={p.producto_id}>{p.nombre} ({p.marca})</option>)}
                 </select>
@@ -1924,14 +1966,14 @@ export const Inventory: React.FC = () => {
               </div>
               <div className="form-group">
                 <label>{editingAsset ? "Ubicación Actual" : "Ubicación Inicial"}</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={assetLocationId} onChange={e=>setAssetLocationId(e.target.value)} required>
+                <select className="glass-input" value={assetLocationId} onChange={e=>setAssetLocationId(e.target.value)} required>
                   <option value="">Selecciona ubicación...</option>
                   {locations.map(l=><option key={l.ubicacion_id} value={l.ubicacion_id}>{l.nombre}</option>)}
                 </select>
               </div>
               <div className="form-group" style={{ marginBottom: "25px" }}>
                 <label>Estado del Activo</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={assetStatus} onChange={e=>setAssetStatus(e.target.value)}>
+                <select className="glass-input" value={assetStatus} onChange={e=>setAssetStatus(e.target.value)}>
                   <option value="NUEVO">NUEVO</option>
                   <option value="USADO_BUEN_ESTADO">USADO EN BUEN ESTADO</option>
                   <option value="DEFECTUOSO">DEFECTUOSO</option>
@@ -1968,14 +2010,14 @@ export const Inventory: React.FC = () => {
             <form onSubmit={handleCreateMovement}>
               <div className="form-group">
                 <label>Activo a Trasladar</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={moveAssetId} onChange={e=>setMoveAssetId(e.target.value)} required>
+                <select className="glass-input" value={moveAssetId} onChange={e=>setMoveAssetId(e.target.value)} required>
                   <option value="">Selecciona el activo (N° Serie)...</option>
                   {assets.map(a=><option key={a.activo_id} value={a.activo_id}>{a.producto?.nombre} - SN: {a.numero_serie} (en {a.ubicacion_actual?.nombre})</option>)}
                 </select>
               </div>
               <div className="form-group">
                 <label>Bodega / Ubicación Destino</label>
-                <select className="glass-input" style={{ background: "#1b2030" }} value={moveDestId} onChange={e=>setMoveDestId(e.target.value)} required>
+                <select className="glass-input" value={moveDestId} onChange={e=>setMoveDestId(e.target.value)} required>
                   <option value="">Selecciona destino...</option>
                   {locations.map(l=><option key={l.ubicacion_id} value={l.ubicacion_id}>{l.nombre}</option>)}
                 </select>
@@ -2015,7 +2057,7 @@ export const Inventory: React.FC = () => {
               }}>
                 <AlertTriangle size={32} />
               </div>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#fff", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "hsl(var(--text-primary))", marginBottom: "8px" }}>
                 Confirmación de Seguridad
               </h3>
               <p style={{
@@ -2028,7 +2070,7 @@ export const Inventory: React.FC = () => {
                 ¿Estás seguro que deseas eliminar este activo?
               </p>
               <div style={{
-                background: "rgba(255, 255, 255, 0.03)",
+                background: "rgba(56, 189, 248, 0.04)",
                 border: "1px solid var(--glass-border)",
                 borderRadius: "8px",
                 padding: "12px 16px",
@@ -2036,11 +2078,11 @@ export const Inventory: React.FC = () => {
                 textAlign: "left",
                 fontSize: "0.9rem"
               }}>
-                <div style={{ color: "#fff", fontWeight: 600 }}>
+                <div style={{ color: "hsl(var(--text-primary))", fontWeight: 600 }}>
                   {assetToDelete.producto?.nombre} ({assetToDelete.producto?.marca})
                 </div>
                 <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem", marginTop: "4px" }}>
-                  N° Serie: <strong style={{ color: "#fff" }}>{assetToDelete.numero_serie}</strong>
+                  N° Serie: <strong style={{ color: "hsl(var(--text-primary))" }}>{assetToDelete.numero_serie}</strong>
                 </div>
                 <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem" }}>
                   Ubicación: {assetToDelete.ubicacion_actual?.nombre || "No asignada"}
@@ -2114,7 +2156,7 @@ export const Inventory: React.FC = () => {
               }}>
                 <AlertTriangle size={32} />
               </div>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#fff", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "hsl(var(--text-primary))", marginBottom: "8px" }}>
                 Confirmación de Seguridad
               </h3>
               <p style={{
@@ -2127,7 +2169,7 @@ export const Inventory: React.FC = () => {
                 ¿Estás seguro que deseas eliminar esta ubicación?
               </p>
               <div style={{
-                background: "rgba(255, 255, 255, 0.03)",
+                background: "rgba(56, 189, 248, 0.04)",
                 border: "1px solid var(--glass-border)",
                 borderRadius: "8px",
                 padding: "12px 16px",
@@ -2135,7 +2177,7 @@ export const Inventory: React.FC = () => {
                 textAlign: "left",
                 fontSize: "0.9rem"
               }}>
-                <div style={{ color: "#fff", fontWeight: 600 }}>{locationToDelete.nombre}</div>
+                <div style={{ color: "hsl(var(--text-primary))", fontWeight: 600 }}>{locationToDelete.nombre}</div>
                 {locationToDelete.codigo_local && (
                   <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem" }}>
                     Código: {locationToDelete.codigo_local}
@@ -2213,7 +2255,7 @@ export const Inventory: React.FC = () => {
               }}>
                 <AlertTriangle size={32} />
               </div>
-              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#fff", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "hsl(var(--text-primary))", marginBottom: "8px" }}>
                 Confirmación de Seguridad
               </h3>
               <p style={{
@@ -2226,7 +2268,7 @@ export const Inventory: React.FC = () => {
                 ¿Estás seguro que deseas eliminar este producto del catálogo?
               </p>
               <div style={{
-                background: "rgba(255, 255, 255, 0.03)",
+                background: "rgba(56, 189, 248, 0.04)",
                 border: "1px solid var(--glass-border)",
                 borderRadius: "8px",
                 padding: "12px 16px",
@@ -2234,9 +2276,9 @@ export const Inventory: React.FC = () => {
                 textAlign: "left",
                 fontSize: "0.9rem"
               }}>
-                <div style={{ color: "#fff", fontWeight: 600 }}>{productToDelete.nombre}</div>
+                <div style={{ color: "hsl(var(--text-primary))", fontWeight: 600 }}>{productToDelete.nombre}</div>
                 <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem", marginTop: "2px" }}>
-                  SKU: <strong style={{ color: "#fff" }}>{productToDelete.sku}</strong>
+                  SKU: <strong style={{ color: "hsl(var(--text-primary))" }}>{productToDelete.sku}</strong>
                 </div>
                 <div style={{ color: "hsl(var(--text-muted))", fontSize: "0.82rem" }}>
                   {productToDelete.marca} — {productToDelete.categoria}
@@ -2339,10 +2381,10 @@ export const Inventory: React.FC = () => {
                     gridTemplateColumns: "1fr 1fr",
                     gap: "8px",
                     margin: "14px 0",
-                    background: "rgba(15, 23, 42, 0.55)",
+                    background: "rgba(56, 189, 248, 0.06)",
                     padding: "6px",
                     borderRadius: "10px",
-                    border: "1px solid rgba(255,255,255,0.08)"
+                    border: "1px solid var(--glass-border)"
                   }}
                 >
                   <button

@@ -24,6 +24,7 @@ import {
 import { quotationsService, type Cotizacion } from "../services/quotations";
 import { authService } from "../services/auth";
 import { inventoryService, type CatalogoProductos, type Ubicacion } from "../services/inventory";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 interface Agreement {
   convenio_id: string;
@@ -52,9 +53,20 @@ export const Quotations: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Filter State
-  const [filterAgreement, setFilterAgreement] = useState<string>(isClientRole ? userConvenioId : "");
+  const { selectedConvenioId, globalSearchQuery } = useGlobalFilter();
+  const [filterAgreement, setFilterAgreement] = useState<string>(isClientRole ? userConvenioId : selectedConvenioId);
   const [filterStatus, setFilterStatus] = useState<string>("");
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>(globalSearchQuery);
+
+  useEffect(() => {
+    if (!isClientRole) {
+      setFilterAgreement(selectedConvenioId);
+    }
+  }, [selectedConvenioId, isClientRole]);
+
+  useEffect(() => {
+    setSearchTerm(globalSearchQuery);
+  }, [globalSearchQuery]);
 
   // Create Modal State
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);

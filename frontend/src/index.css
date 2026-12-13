@@ -45,16 +45,10 @@
 }
 
 body {
-  background-color: #0b1120;
+  background-color: #0e131f;
   color: hsl(var(--text-primary));
   min-height: 100vh;
   overflow-x: hidden;
-  background-image: 
-    radial-gradient(circle at 10% 8%, rgba(225, 29, 72, 0.13) 0px, transparent 40%),
-    radial-gradient(circle at 90% 12%, rgba(0, 194, 255, 0.15) 0px, transparent 42%),
-    radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.08) 0px, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.12) 0px, transparent 42%);
-  background-attachment: fixed;
 }
 
 /* Custom Scrollbar */
@@ -1412,17 +1406,16 @@ select option:hover {
 .hero-audiovisual-banner {
   display: flex;
   justify-content: space-between;
-  align-items: stretch;
-  background: linear-gradient(90deg, #07153b 0%, #0b235c 52%, #08173d 100%);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 14px;
+  align-items: center;
+  background: #141b2b;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
   overflow: hidden;
   margin-bottom: 24px;
   position: relative;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .hero-left-content {
-  padding: 22px 28px;
+  padding: 20px 26px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1432,41 +1425,40 @@ select option:hover {
 .hero-top-row {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 12px;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 .hero-screen-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #00e5ff;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+  color: #93c5fd;
   flex-shrink: 0;
 }
 .hero-title-text {
-  font-size: 1.25rem;
+  font-size: 1.18rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #f8fafc;
   margin: 0 0 4px 0;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.015em;
 }
 .hero-desc-text {
-  font-size: 0.83rem;
+  font-size: 0.84rem;
   color: #94a3b8;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
   max-width: 620px;
 }
 .hero-checks-row {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin-top: 14px;
+  gap: 22px;
+  margin-top: 12px;
   flex-wrap: wrap;
 }
 .hero-check-pill {
@@ -1478,39 +1470,23 @@ select option:hover {
   font-weight: 500;
 }
 .hero-check-pill svg {
-  color: #38bdf8;
+  color: #93c5fd;
 }
 .hero-right-visual {
-  position: relative;
-  width: 360px;
+  padding: 20px 26px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  overflow: hidden;
-}
-.hero-canopy-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mask-image: linear-gradient(to right, transparent 0%, black 35%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 35%);
-  opacity: 0.88;
+  flex-shrink: 0;
 }
 .hero-status-pill {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  background: rgba(7, 15, 36, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  border-radius: 10px;
-  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 10px 16px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  z-index: 3;
 }
 .hero-status-main {
   display: flex;
@@ -2660,10 +2636,21 @@ html[data-theme="light"] .glass-panel {
 html[data-theme="light"] .glass-input,
 html[data-theme="light"] select,
 html[data-theme="light"] select.glass-input {
-  background-color: #f8fafc;
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
   border: 1px solid #cbd5e1;
-  color: #0f172a;
+  color: #0f172a !important;
+  font-weight: 500;
   color-scheme: light;
+}
+
+html[data-theme="light"] .glass-input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] select.glass-input:focus {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
 }
 
 html[data-theme="light"] select option,
@@ -2671,6 +2658,14 @@ html[data-theme="light"] .glass-input option,
 html[data-theme="light"] option {
   background-color: #ffffff !important;
   color: #0f172a !important;
+}
+
+html[data-theme="light"] select option:checked,
+html[data-theme="light"] select option:hover,
+html[data-theme="light"] .glass-input option:checked,
+html[data-theme="light"] .glass-input option:hover {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
 }
 
 html[data-theme="light"] .btn-secondary {
@@ -3104,31 +3099,17 @@ html[data-theme="light"] .sidebar-mobile-close-btn {
 @media (max-width: 900px) {
   .hero-audiovisual-banner {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .hero-left-content {
-    padding: 20px 18px;
+    padding: 18px;
   }
 
   .hero-right-visual {
     width: 100%;
-    height: 190px;
-    justify-content: center;
-  }
-
-  .hero-canopy-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 25%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%);
-  }
-
-  .hero-status-pill {
-    right: 12px;
-    bottom: 12px;
-    padding: 6px 12px;
+    padding: 0 18px 18px;
+    justify-content: flex-start;
   }
 }
 
@@ -3265,11 +3246,39 @@ html[data-theme="light"] .sidebar-mobile-close-btn {
   .hero-checks-row {
     gap: 10px;
   }
-
-  .hero-right-visual {
-    height: 165px;
-  }
 }
+
+/* ========================================================================= */
+/* SELECTOR MULTI-CLIENTE Y BUSCADOR GLOBAL EN HEADER                        */
+/* ========================================================================= */
+.header-floating-dropdown {
+  background: rgba(11, 20, 44, 0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65);
+  color: #f8fafc;
+}
+
+.header-dropdown-item {
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.header-dropdown-item:hover {
+  background: rgba(56, 189, 248, 0.14) !important;
+}
+
+html[data-theme="light"] .header-floating-dropdown {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .header-dropdown-item:hover {
+  background: #f0f9ff !important;
+}
+
 
 
 

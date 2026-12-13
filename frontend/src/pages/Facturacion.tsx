@@ -6,7 +6,6 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
 import { 
   Download, 
   Search, 
@@ -15,12 +14,10 @@ import {
   FileText, 
   Printer, 
   X, 
-  TrendingUp, 
   DollarSign, 
   Receipt, 
   Percent, 
-  Building2, 
-  ArrowLeft 
+  Building2 
 } from "lucide-react";
 import { 
   getSalesOrders, 
@@ -29,8 +26,14 @@ import {
   type SalesOrder, 
   type BillingSummary 
 } from "../services/salesService";
-import { formatCLP } from "../data/monitoresCatalog";
 import "./Catalog.css";
+
+const formatCLP = (amount: number): string =>
+  new Intl.NumberFormat("es-CL", {
+    style: "currency",
+    currency: "CLP",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export const Facturacion: React.FC = () => {
   const [orders, setOrders] = useState<SalesOrder[]>([]);
@@ -94,24 +97,17 @@ export const Facturacion: React.FC = () => {
             style={{
               padding: "9px 18px",
               fontSize: "0.86rem",
-              background: "linear-gradient(135deg, #059669 0%, #10b981 100%)",
+              background: "#1d4ed8",
               display: "inline-flex",
               alignItems: "center",
               gap: "8px",
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)"
+              border: "1px solid #1e40af",
+              cursor: "pointer"
             }}
             title="Descargar archivo CSV de facturación para control contable y cruce con SII"
           >
             <Download size={16} /> Exportar CSV Facturación
           </button>
-          <Link to="/ventas" className="catalog-btn-secondary" style={{ padding: "8px 16px", fontSize: "0.85rem" }}>
-            <TrendingUp size={16} /> Control de Ventas
-          </Link>
-          <Link to="/catalogo" className="catalog-btn-secondary" style={{ padding: "8px 16px", fontSize: "0.85rem" }}>
-            <ArrowLeft size={16} /> Ver Catálogo
-          </Link>
         </div>
       </div>
 
@@ -369,10 +365,10 @@ export const Facturacion: React.FC = () => {
             {/* CUERPO DEL COMPROBANTE */}
             <div style={{ background: "rgba(15, 23, 42, 0.85)", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: "12px", padding: "18px", marginBottom: "20px" }}>
               <div style={{ textAlign: "center", paddingBottom: "14px", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: "14px" }}>
-                <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#ffffff" }}>MARCOM SpA</div>
-                <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Soluciones Digitales y Equipamiento Profesional</div>
+                <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "#ffffff" }}>Sociedad de Instalaciones Marcom Cía. Ltda.</div>
+                <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Servicios Técnicos e Infraestructura Comercial B2B</div>
                 <div style={{ fontSize: "0.78rem", color: "#34d399", fontWeight: 700, marginTop: "4px" }}>
-                  VENTA APROBADA
+                  DOCUMENTO EMITIDO
                 </div>
               </div>
 
@@ -387,7 +383,7 @@ export const Facturacion: React.FC = () => {
                 <strong style={{ color: "#ffffff" }}>#{selectedOrder.dteFolio}</strong>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: "0.85rem" }}>
-                <span style={{ color: "#94a3b8" }}>N° Orden Comercio:</span>
+                <span style={{ color: "#94a3b8" }}>Referencia Operativa:</span>
                 <strong style={{ color: "#38bdf8" }}>{selectedOrder.orderId}</strong>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: "0.85rem" }}>
@@ -395,7 +391,7 @@ export const Facturacion: React.FC = () => {
                 <span style={{ color: "#ffffff" }}>{selectedOrder.dateFormatted}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: "0.85rem" }}>
-                <span style={{ color: "#94a3b8" }}>Código Autorización:</span>
+                <span style={{ color: "#94a3b8" }}>Orden / Aprobación:</span>
                 <strong style={{ color: "#ffffff" }}>{selectedOrder.authorizationCode}</strong>
               </div>
 
@@ -426,7 +422,7 @@ export const Facturacion: React.FC = () => {
                 {selectedOrder.items.map((it, idx) => (
                   <div key={idx} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "4px" }}>
                     <span style={{ color: "#ffffff" }}>
-                      {it.quantity}x {it.model} ({it.inchesLabel}) + {it.supportName}
+                      {it.quantity}x {it.model}{it.supportName ? ` — ${it.supportName}` : ""}
                     </span>
                     <strong style={{ color: "#cbd5e1" }}>{formatCLP(it.totalPrice)}</strong>
                   </div>

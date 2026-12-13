@@ -34,6 +34,7 @@ import { inventoryService, type Ubicacion, type Activo } from "../services/inven
 import { workOrdersService, type OrdenTrabajo } from "../services/workOrders";
 import { EconomicBar } from "../components/EconomicBar";
 import { MonitoringMap } from "../components/MonitoringMap";
+import { useGlobalFilter } from "../utils/globalFilter";
 
 export const Dashboard: React.FC = () => {
   // Recuperar sesión activa de localStorage para personalización de rol
@@ -41,6 +42,13 @@ export const Dashboard: React.FC = () => {
     const userJson = localStorage.getItem("marcom_user");
     return userJson ? JSON.parse(userJson) : null;
   });
+
+  const {
+    selectedConvenioId,
+    selectedConvenioName,
+    globalSearchQuery,
+    clearAll,
+  } = useGlobalFilter();
 
   // Estados de entidades operacionales
   const [agreements, setAgreements] = useState<Convenio[]>([]);
@@ -80,28 +88,90 @@ export const Dashboard: React.FC = () => {
   }, [userRole]);
 
   // =========================================================================
+  // FILTRADO GLOBAL POR CLIENTE (CONVENIO) Y BÚSQUEDA RÁPIDA
+  // =========================================================================
+  const q = globalSearchQuery.trim().toLowerCase();
+
+  const filteredAgreements = agreements.filter((a) => {
+    if (selectedConvenioId && String(a.convenio_id) !== String(selectedConvenioId)) return false;
+    if (q && !a.nombre_empresa.toLowerCase().includes(q) && !a.rut.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const filteredLocations = locations.filter((l) => {
+    if (selectedConvenioId && String(l.convenio_id) !== String(selectedConvenioId)) return false;
+    if (
+      q &&
+      !l.nombre?.toLowerCase().includes(q) &&
+      !l.codigo_local?.toLowerCase().includes(q) &&
+      !l.comuna?.toLowerCase().includes(q) &&
+      !l.region?.toLowerCase().includes(q) &&
+      !l.direccion?.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const allowedLocationIds = new Set(filteredLocations.map((l) => l.ubicacion_id));
+
+  const filteredAssets = assets.filter((a) => {
+    if (selectedConvenioId && !allowedLocationIds.has(a.ubicacion_actual_id)) return false;
+    if (
+      q &&
+      !a.numero_serie?.toLowerCase().includes(q) &&
+      !a.codigo_qr?.toLowerCase().includes(q) &&
+      !a.producto?.nombre?.toLowerCase().includes(q) &&
+      !allowedLocationIds.has(a.ubicacion_actual_id)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const filteredWorkOrders = workOrders.filter((wo) => {
+    if (
+      selectedConvenioId &&
+      String(wo.convenio_cliente_id) !== String(selectedConvenioId) &&
+      !allowedLocationIds.has(wo.ubicacion_id)
+    ) {
+      return false;
+    }
+    if (
+      q &&
+      !wo.numero_orden?.toLowerCase().includes(q) &&
+      !wo.estado?.toLowerCase().includes(q) &&
+      !wo.notas?.toLowerCase().includes(q) &&
+      !allowedLocationIds.has(wo.ubicacion_id)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  // =========================================================================
   // CÁLCULO DE MÉTRICAS OPERACIONALES EN TIEMPO REAL
   // =========================================================================
-  const totalLocations = locations.length;
+  const totalLocations = filteredLocations.length;
   // Total de pantallas: prioriza el conteo de activos físicos, o suma la capacidad instalada
-  const totalAssets = assets.length > 0 
-    ? assets.length 
-    : locations.reduce((sum, l) => sum + (l.cantidad_pantallas || 0), 0);
-  const totalWorkOrders = workOrders.length;
-  const totalAgreements = agreements.length;
+  const totalAssets = filteredAssets.length > 0 
+    ? filteredAssets.length 
+    : filteredLocations.reduce((sum, l) => sum + (l.cantidad_pantallas || 0), 0);
+  const totalWorkOrders = filteredWorkOrders.length;
+  const totalAgreements = filteredAgreements.length;
 
   // Clasificación de estado de salud del hardware:
   // - En Línea: Equipos nuevos o usados en buen estado operativo
   // - En Mantenimiento: Equipos en tránsito o asignados a soporte técnico
   // - Fuera de Servicio: Equipos con fallas electrónicas o dados de baja
-  const enLineaCount = assets.length > 0 
-    ? assets.filter(a => a.estado_actual === 'USADO_BUEN_ESTADO' || a.estado_actual === 'NUEVO').length 
+  const enLineaCount = filteredAssets.length > 0 
+    ? filteredAssets.filter(a => a.estado_actual === 'USADO_BUEN_ESTADO' || a.estado_actual === 'NUEVO').length 
     : Math.round(totalAssets * 0.935);
-  const enMantenimientoCount = assets.length > 0 
-    ? assets.filter(a => a.estado_actual === 'EN_TRANSITO').length 
+  const enMantenimientoCount = filteredAssets.length > 0 
+    ? filteredAssets.filter(a => a.estado_actual === 'EN_TRANSITO').length 
     : Math.round(totalAssets * 0.036);
-  const fueraServicioCount = assets.length > 0 
-    ? assets.filter(a => a.estado_actual === 'DEFECTUOSO' || a.estado_actual === 'DADO_DE_BAJA').length 
+  const fueraServicioCount = filteredAssets.length > 0 
+    ? filteredAssets.filter(a => a.estado_actual === 'DEFECTUOSO' || a.estado_actual === 'DADO_DE_BAJA').length 
     : Math.max(0, totalAssets - enLineaCount - enMantenimientoCount);
 
   // Porcentajes relativos calculados de forma segura contra división por cero
@@ -119,12 +189,12 @@ export const Dashboard: React.FC = () => {
   const dash3 = (fueraServicioCount / totalCalculated) * circumference;
 
   // Local destacado para la tarjeta inicial del mapa
-  const featuredLocation = locations.find(l => 
+  const featuredLocation = filteredLocations.find(l => 
     l.comuna?.toLowerCase().includes("condes") || l.nombre?.toLowerCase().includes("condes")
-  ) || locations[0] || null;
+  ) || filteredLocations[0] || null;
 
   // Asociación de nombres de clientes/locales a las órdenes de trabajo recientes
-  const realWorkOrders = workOrders.slice(0, 6).map(wo => {
+  const realWorkOrders = filteredWorkOrders.slice(0, 6).map(wo => {
     const loc = locations.find(l => l.ubicacion_id === wo.ubicacion_id);
     return {
       ...wo,
@@ -136,6 +206,54 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="dashboard-view animate-fade-in">
+      {(selectedConvenioId || globalSearchQuery) && (
+        <div
+          className="glass-panel"
+          style={{
+            padding: "10px 16px",
+            marginBottom: "14px",
+            borderRadius: "10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "10px",
+            border: "1px solid rgba(56, 189, 248, 0.35)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.84rem" }}>
+            <Handshake size={16} style={{ color: "#0284c7" }} />
+            <span>
+              Vista filtrada:{" "}
+              {selectedConvenioName ? <strong>Cliente {selectedConvenioName}</strong> : <strong>Todos los Clientes</strong>}
+              {globalSearchQuery ? (
+                <>
+                  {" "}
+                  · Búsqueda: <strong>"{globalSearchQuery}"</strong>
+                </>
+              ) : null}{" "}
+              ({totalLocations} locales, {totalAssets} equipos, {totalWorkOrders} OTs)
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={clearAll}
+            style={{
+              background: "rgba(2, 132, 199, 0.14)",
+              border: "1px solid rgba(2, 132, 199, 0.35)",
+              color: "#0284c7",
+              padding: "4px 12px",
+              borderRadius: "8px",
+              fontSize: "0.78rem",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Mostrar todos
+          </button>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* 0. ECONOMIC INDICATORS TICKER (mindicador.cl API)                          */}
       {/* ========================================================================= */}
@@ -176,20 +294,12 @@ export const Dashboard: React.FC = () => {
         </div>
 
         <div className="hero-right-visual">
-          <img 
-            src="/banner_station.png" 
-            alt="Red de pantallas y estaciones" 
-            className="hero-canopy-img"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = "none";
-            }}
-          />
           <div className="hero-status-pill">
             <div className="hero-status-main">
               <CheckCircle2 size={16} />
               <span>Operación Normal</span>
             </div>
-            <div className="hero-status-sub">Sesión segura protegida con RBAC</div>
+            <div className="hero-status-sub">Sesión protegida con control de acceso</div>
           </div>
         </div>
       </div>
@@ -527,7 +637,7 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <MonitoringMap
-            locations={locations}
+            locations={filteredLocations}
             selectedStation={featuredLocation}
           />
         </div>
@@ -649,7 +759,7 @@ export const Dashboard: React.FC = () => {
               <div className="activity-text-col">
                 <p className="activity-text-title">Convenio corporativo activo</p>
                 <p className="activity-text-sub">
-                  {agreements[0] ? agreements[0].nombre_empresa : "Convenio Copec S.A."}
+                  {agreements[0] ? agreements[0].nombre_empresa : "Convenio Estaciones de Conveniencia"}
                 </p>
               </div>
               <span className="activity-timestamp">10:15</span>
